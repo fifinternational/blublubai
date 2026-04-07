@@ -1,0 +1,88 @@
+/* Ticker Scroll Animation - Very Slow for Better Reading */
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll {
+  animation: scroll 180s linear infinite;
+  width: fit-content;
+}
+
+/* Remove motion dependency for cleaner animation */
+.animate-scroll:hover {
+  animation-play-state: paused;
+}
+
+/* Hide horizontal scrollbar for professional look */
+.overflow-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+.overflow-hidden {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+/* Financial Analysis Dashboard Animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.financial-card {
+  animation: slideInUp 0.6s ease-out forwards;
+  transition: all 0.3s ease;
+}
+
+.financial-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 255, 255, 0.15);
+}
+
+.price-change-positive {
+  animation: pulse 2s infinite;
+}
+
+.insider-row {
+  transition: all 0.2s ease;
+}
+
+.insider-row:hover {
+  background: linear-gradient(90deg, rgba(0, 255, 255, 0.05) 0%, transparent 100%);
+}
+
+/* Loading shimmer effect */
+.shimmer {
+  background: linear-gradient(90deg, var(--bg-tertiary) 25%, rgba(0, 255, 255, 0.1) 50%, var(--bg-tertiary) 75%);
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}

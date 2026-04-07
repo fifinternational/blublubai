@@ -1,0 +1,7 @@
+# Supabase Configuration
+VITE_SUPABASE_URL=https://slqmvyjdmqpbhljctosm.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_IFj-RUw6xg6mMUUXMu0WqQ_364-hFLZ
+
+# API Keys (untuk data saham real-time)
+VITE_ALPHA_VANTAGE_KEY=your-alpha-vantage-key
+VITE_YAHOO_FINANCE_ENABLED=true

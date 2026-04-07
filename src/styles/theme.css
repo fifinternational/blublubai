@@ -1,0 +1,126 @@
+/* Theme Toggle - Remove box lines and add dynamic glow */
+.theme-toggle {
+  border: none !important;
+  background: transparent;
+}
+
+.theme-toggle button {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.theme-toggle button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: all 0.3s ease;
+  z-index: -1;
+}
+
+.theme-toggle button:hover::before {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+}
+
+/* Light theme glow */
+.theme-toggle button:not(.text-teal-500):hover::before {
+  background: linear-gradient(45deg, #fbbf24, #f59e0b);
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+}
+
+/* Dark theme glow */
+.theme-toggle button:not(.text-teal-500):hover::before {
+  background: linear-gradient(45deg, #6b7280, #4b5563);
+  box-shadow: 0 0 20px rgba(107, 114, 128, 0.5);
+}
+
+/* Active state - remove teal animation */
+.theme-toggle button.text-teal-500 {
+  animation: none !important;
+}
+
+/* Language Toggle - Remove box lines */
+.language-toggle {
+  border: none !important;
+  background: transparent;
+}
+
+/* Font Size Toggle - Remove box lines */
+.font-size-toggle {
+  border: none !important;
+  background: transparent;
+}
+
+/* Cursor hover effects - Remove teal flashing */
+.cursor-pointer:hover {
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+/* Dynamic glow based on content type */
+.stock-glow:hover {
+  box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
+}
+
+.gold-glow:hover {
+  box-shadow: 0 0 15px rgba(251, 191, 36, 0.3);
+}
+
+.sukuk-glow:hover {
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
+}
+
+.fund-glow:hover {
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+}
+
+/* Investment Section Layout Improvements */
+.investments-section .finviz-card {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.investments-section .finviz-card > * {
+  flex: 1;
+}
+
+.investments-section table {
+  margin: 0;
+}
+
+.investments-section .grid {
+  align-items: stretch;
+}
+
+/* Scrollbar Styling - Hide scrollbars but maintain functionality */
+.scrollbar-thin {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.scrollbar-thumb-teal-500\/20::-webkit-scrollbar {
+  height: 0px;
+  width: 0px;
+  display: none; /* Chrome, Safari, Opera */
+}
+
+.scrollbar-thumb-teal-500\/20::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thumb-teal-500\/20::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 2px;
+}
+
+.scrollbar-thumb-teal-500\/20::-webkit-scrollbar-thumb:hover {
+  background: transparent;
+}
