@@ -1,0 +1,14 @@
+import React from 'react';
+
+const MarketStatus = ({ lang }: { lang?: string }) => {
+  return (
+    <div className="finviz-card p-4">
+      <h3 className="text-sm font-black uppercase mb-4">Market Status</h3>
+      <p className="text-[var(--text-secondary)] text-sm">
+        Market status feature coming soon...
+      </p>
+    </div>
+  );
+};
+
+export default MarketStatus;

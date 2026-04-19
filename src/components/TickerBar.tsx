@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TrendingUp, TrendingDown, Clock, DollarSign } from 'lucide-react';
+import { TrendingUp, TrendingDown, Clock, DollarSign, Activity } from 'lucide-react';
 
 interface TickerItem {
   symbol: string;
@@ -47,7 +47,7 @@ const TICKER_DATA: TickerItem[] = [
   { symbol: 'GOTO', name: 'GoTo Gojek Tokopedia', price: 68, change: -2, changePercent: -2.86, volume: '2450.1M', sector: 'Technology', type: 'stock' },
 ];
 
-const TickerBar: React.FC = () => {
+const TickerBar: React.FC<{ isDark?: boolean }> = ({ isDark = false }) => {
   const [tickerData, setTickerData] = useState(TICKER_DATA);
   const [isPaused, setIsPaused] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -102,142 +102,127 @@ const TickerBar: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Simulate real-time updates for prices
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (!isPaused) {
-        setTickerData(prevData => 
-          prevData.map(item => {
-            if (item.symbol === '🇮🇩') return item; // Skip Indonesia flag item
-            
-            const changeAmount = (Math.random() - 0.5) * (item.type === 'commodity' ? 100 : (item.type === 'currency' ? 5 : 10));
-            const newPrice = Math.max(1, item.price + changeAmount);
-            const newChange = newPrice - (item.price - item.change);
-            const newChangePercent = (newChange / (item.price - item.change)) * 100;
-            
-            return {
-              ...item,
-              price: newPrice,
-              change: newChange,
-              changePercent: newChangePercent
-            };
-          })
-        );
-      }
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, [isPaused]);
-
-  const duplicatedData = [...tickerData, ...tickerData]; // Duplicate for seamless scrolling
-
+  // Format price based on type
   const formatPrice = (item: TickerItem) => {
-    
     if (item.type === 'currency') {
-      return `Rp ${item.price.toLocaleString('id-ID')}`;
+      return item.price.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    } else if (item.type === 'commodity' && item.unit) {
+      return item.price.toLocaleString('id-ID');
+    } else if (item.type === 'index') {
+      return item.price.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    } else {
+      return item.price.toLocaleString('id-ID');
     }
-    
-    if (item.type === 'commodity') {
-      return `Rp ${item.price.toLocaleString('id-ID')}${item.unit || ''}`;
-    }
-    
-    return `Rp ${item.price.toLocaleString('id-ID')}`;
   };
 
-  const getItemIcon = (item: TickerItem) => {
-    if (item.type === 'currency') return <DollarSign size={12} className="text-yellow-400" />;
-    if (item.type === 'commodity') return <TrendingUp size={12} className="text-orange-400" />;
-    if (item.type === 'index') return <TrendingUp size={12} className="text-blue-400" />;
-    return <TrendingUp size={12} className="text-green-400" />;
-  };
-
+  // Get color based on change
   const getItemColor = (item: TickerItem) => {
-    if (item.type === 'currency') return 'bg-yellow-500';
-    if (item.type === 'commodity') return 'bg-orange-500';
-    if (item.type === 'index') return 'bg-blue-500';
-    return item.change >= 0 ? 'bg-green-500' : 'bg-red-500';
+    if (item.changePercent > 0) return 'bg-green-500';
+    if (item.changePercent < 0) return 'bg-red-500';
+    return 'bg-gray-500';
+  };
+
+  // Get icon based on type
+  const getItemIcon = (item: TickerItem) => {
+    if (item.type === 'index') return <Activity size={12} className="text-[var(--text-muted)]" />;
+    if (item.type === 'commodity') return <DollarSign size={12} className="text-[var(--text-muted)]" />;
+    return <TrendingUp size={12} className="text-[var(--text-muted)]" />;
   };
 
   return (
-    <div className="bg-black border-y border-teal-500/30 overflow-hidden relative group">
-      <div className="flex items-center">
-        {/* Indonesian Flag - Left Side */}
-        <div className="flex items-center gap-3 px-6 py-2 border-r border-gray-800 bg-gradient-to-r from-black to-black/50 min-w-fit">
-          <div className="w-6 h-6 rounded-full overflow-hidden border-2 border-white/30">
-            <div className="w-full h-full flex">
-              <div className="w-1/2 h-full bg-red-600" />
-              <div className="w-1/2 h-full bg-white" />
-            </div>
+    <div className="bg-[var(--bg-secondary)] border-y border-[var(--accent)]/30 overflow-hidden relative group">
+      <div className="flex items-center h-8">
+        {/* Left Side - Market Status & Time */}
+        <div className="flex items-center gap-3 px-3 py-1 bg-[var(--bg-secondary)] border-r border-[var(--border-color)] flex-shrink-0">
+          {/* Market Status Indicator */}
+          <div className="flex items-center gap-2">
+            <div className={`w-2 h-2 rounded-full ${marketStatus === 'OPEN' ? 'bg-green-500 animate-pulse' : marketStatus === 'CLOSED' ? 'bg-red-500' : 'bg-yellow-500'}`} />
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+              marketStatus === 'OPEN' 
+                ? 'bg-green-500/20 text-green-500 border-green-500/30' 
+                : marketStatus === 'CLOSED' 
+                  ? 'bg-red-500/20 text-red-500 border-red-500/30' 
+                  : 'bg-yellow-500/20 text-yellow-500 border-yellow-500/30'
+            }`}>
+              {marketStatus}
+            </span>
           </div>
-          <span className="text-white font-black text-xs font-mono">ID</span>
+
+          {/* Current Time */}
+          <div className="flex items-center gap-1">
+            <Clock size={12} className="text-[var(--text-muted)]" />
+            <span className="text-[var(--text-primary)] font-mono text-xs">
+              {currentTime.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+              })} WIB
+            </span>
+          </div>
         </div>
 
-        {/* Scrolling Ticker Data - Middle */}
-        <div className="flex-1 relative">
-          <div className="absolute left-0 top-0 bottom-0 w-8 bg-gradient-to-r from-black to-transparent z-10" />
-          <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-black to-transparent z-10" />
-          
-          <div 
-            className={`flex ${isPaused ? '' : 'animate-scroll'}`}
-            onMouseEnter={() => setIsPaused(true)}
-            onMouseLeave={() => setIsPaused(false)}
-          >
-            {duplicatedData.map((item, index) => (
-              <div 
-                key={`${item.symbol}-${index}`}
-                className="flex items-center gap-3 px-4 py-2 border-r border-gray-800 whitespace-nowrap hover:bg-white/5 transition-colors cursor-pointer min-w-fit"
-              >
-                <div className="flex items-center gap-2">
-                  <div className={`w-2 h-2 rounded-full ${getItemColor(item)}`} />
-                  <span className="text-white font-black text-xs font-mono">{item.symbol}</span>
-                  {getItemIcon(item)}
-                </div>
-                
-                <div className="flex items-center gap-2">
-                  <div>
-                    <span className="text-white font-bold text-xs">
+        {/* Right Side - Ticker Content */}
+        <div className="flex-1 relative overflow-hidden">
+          <div className="flex items-center h-full">
+            {/* Gradient Edges */}
+            <div className="absolute left-0 top-0 bottom-0 w-4 bg-gradient-to-r from-[var(--bg-secondary)] to-transparent z-10" />
+            <div className="absolute right-0 top-0 bottom-0 w-4 bg-gradient-to-l from-[var(--bg-secondary)] to-transparent z-10" />
+
+            {/* Ticker Items */}
+            <div 
+              className={`flex items-center h-full ${isPaused ? '' : 'animate-scroll-slow'}`}
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+            >
+              {/* Double the items for continuous scroll */}
+              {[...tickerData, ...tickerData].map((item, index) => (
+                <div
+                  key={`${item.symbol}-${index}`}
+                  className="flex items-center gap-2 px-3 py-1 whitespace-nowrap hover:bg-[var(--accent)]/10 transition-colors cursor-pointer min-w-fit border-r border-[var(--border-color)]/20"
+                >
+                  {/* Symbol and Icon */}
+                  <div className="flex items-center gap-1 min-w-fit">
+                    <div className={`w-1.5 h-1.5 rounded-full ${getItemColor(item)}`} />
+                    <span className="text-[var(--text-primary)] font-bold text-xs font-mono min-w-fit">{item.symbol}</span>
+                    {getItemIcon(item)}
+                  </div>
+
+                  {/* Price Information */}
+                  <div className="flex items-center gap-1">
+                    <span className="text-[var(--text-primary)] font-bold text-xs min-w-fit">
                       {formatPrice(item)}
                     </span>
-                    <span className={`ml-2 text-xs font-bold ${
-                        item.change >= 0 ? 'text-green-500' : 'text-red-500'
-                      }`}>
-                        {item.change >= 0 ? '+' : ''}{item.changePercent.toFixed(2)}%
+                    <span className={`text-[10px] font-mono min-w-fit ${
+                      item.changePercent >= 0 ? 'text-green-500' : 'text-red-500'
+                    }`}>
+                      {item.changePercent > 0 ? '+' : ''}{item.changePercent}%
                     </span>
                   </div>
-                
+
+                  {/* Additional Info */}
                   {item.volume && (
-                    <div className="hidden lg:flex items-center gap-1">
-                      {item.change >= 0 ? (
-                        <TrendingUp size={10} className="text-green-500" />
-                      ) : (
-                        <TrendingDown size={10} className="text-red-500" />
-                      )}
-                      <span className="text-gray-400 text-xs">{item.volume}</span>
-                    </div>
+                    <span className="text-[var(--text-muted)] text-[9px] min-w-fit">
+                      Vol: {item.volume}
+                    </span>
+                  )}
+                  {item.unit && (
+                    <span className="text-[var(--text-muted)] text-[9px] min-w-fit">
+                      {item.unit}
+                    </span>
                   )}
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Time Display - Right Side */}
-        <div className="flex items-center gap-3 px-6 py-2 border-l border-gray-800 bg-gradient-to-l from-black to-black/50 min-w-fit">
-          <div className="flex items-center gap-2">
-            <Clock size={12} className="text-teal-400" />
-            <span className="text-white font-bold text-xs font-mono">
-              {currentTime.toLocaleTimeString('id-ID', { 
-                hour: '2-digit', 
-                minute: '2-digit',
-                hour12: false 
-              })}
-            </span>
-            <span className="text-teal-400 text-xs font-bold">
-              WIB • {marketStatus}
-            </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Pause Indicator */}
+      {isPaused && (
+        <div className="absolute top-1 right-1 bg-[var(--bg-primary)]/90 px-2 py-0.5 rounded text-[9px] font-bold text-[var(--text-primary)] border border-[var(--border-color)]">
+          PAUSED
+        </div>
+      )}
     </div>
   );
 };

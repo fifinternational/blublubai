@@ -48,6 +48,66 @@ body {
   letter-spacing: 0.05em;
   transition: color 0.2s;
   white-space: nowrap;
+}
+
+/* Ticker Animation */
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll {
+  animation: scroll 30s linear infinite;
+  display: flex;
+  width: max-content;
+}
+
+.animate-scroll:hover {
+  animation-play-state: paused;
+}
+
+/* Slow Ticker Animation */
+@keyframes scroll-slow {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-slow {
+  animation: scroll-slow 120s linear infinite;
+}
+
+.animate-scroll-slow:hover {
+  animation-play-state: paused;
+}
+
+/* TV Ticker Animation */
+@keyframes scroll-tv {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-tv {
+  animation: scroll-tv 60s linear infinite;
+  width: 200%;
+}
+
+.animate-scroll-tv:hover {
+  animation-play-state: paused;
+}
+
+.finviz-nav-item {
   border-bottom: 2px solid transparent;
 }
 
@@ -58,6 +118,46 @@ body {
 .finviz-nav-item.active {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+/* Full Width Ticker Bar Styles */
+.ticker-full-width {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  position: relative;
+  left: 0;
+  right: 0;
+}
+
+.ticker-container {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.ticker-wrapper {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Ensure ticker spans full width in all sections */
+section .ticker-container {
+  margin: 0 -1rem;
+  padding: 0 1rem;
+}
+
+/* Responsive ticker adjustments */
+@media (max-width: 768px) {
+  .ticker-full-width {
+    margin-left: calc(-50vw + 50%);
+  }
+  
+  section .ticker-container {
+    margin: 0 -0.5rem;
+    padding: 0 0.5rem;
+  }
 }
 
 .finviz-card {

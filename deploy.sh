@@ -8,7 +8,7 @@ npm run build
 
 # Deploy ke Firebase Hosting
 echo "🌐 Deploying to Firebase..."
-firebase deploy --only hosting --project blublub-ais
+firebase deploy --only hosting --project atlana-25c27
 
 echo "✅ Deploy complete!"
 echo "🌍 Live at: https://blublub-ais.web.app"

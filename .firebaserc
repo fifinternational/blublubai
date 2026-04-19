@@ -1,5 +1,15 @@
 {
   "projects": {
-    "default": "blublub-ais"
-  }
+    "default": "new-fif"
+  },
+  "targets": {
+    "new-fif": {
+      "hosting": {
+        "new-fif-site": [
+          "new-fif"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }

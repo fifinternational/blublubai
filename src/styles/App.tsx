@@ -37,25 +37,22 @@ import {
   Loader2,
   Calculator,
   RefreshCw,
-  DollarSign,
-  Coins,
-  Building2,
-  TrendingUp as Trending,
-  Shield,
-  ArrowRight,
-  ChevronLeft,
-  Eye,
-  EyeOff,
-  Zap,
-  Target,
-  Award
+  Home,
+  Tv
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
-import ImageCarousel from './components/ImageCarousel';
-import AIInsightPanel from './components/AIInsightPanel';
-import TickerBar from './components/TickerBar';
-import ShariaInvestments from './components/ShariaInvestments';
+import EconomicEventsDashboard from '../components/EconomicEventsDashboard';
+import ShariaStockDashboard from '../components/ShariaStockDashboard';
+import MarketHeatmap from '../components/MarketHeatmap';
+import TradingViewWidget from '../components/TradingViewWidget';
+import LiveTickerBar from '../components/LiveTickerBar';
+import ProfessionalHeatmap from '../components/ProfessionalHeatmap';
+import YouTubeTV from '../components/YouTubeTV';
+import NewsFeed from '../components/NewsFeed';
+import './theme.css';
+// import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+// import { signInWithGoogle, signOutUser, onAuthStateChange, saveUserProfile, getWatchlist, saveWatchlist } from './supabase';
+// import { User } from '@supabase/supabase-js';
 import { 
   LineChart, 
   Line, 
@@ -67,30 +64,6 @@ import {
   AreaChart, 
   Area 
 } from 'recharts';
-import { 
-  auth, 
-  db, 
-  googleProvider, 
-  signInWithGoogle, 
-  logoutUser, 
-  onAuthStateChange, 
-  User,
-  handleFirestoreError,
-  OperationType
-} from './firebase';
-import { 
-  doc, 
-  setDoc, 
-  getDoc, 
-  collection, 
-  query, 
-  where, 
-  onSnapshot, 
-  addDoc, 
-  deleteDoc,
-  serverTimestamp 
-} from 'firebase/firestore';
-
 // --- Types & Constants ---
 
 type Language = 'id' | 'en';
@@ -136,10 +109,10 @@ const GOLD_DATA = {
 };
 
 const COMMODITIES_DATA = [
-  { name: 'Emas Antam', symbol: 'XAU', price: 1458900, change: 1.2, unit: 'gram' },
-  { name: 'Perak', symbol: 'XAG', price: 17800, change: -0.8, unit: 'gram' },
-  { name: 'Minyak Mentah', symbol: 'CL', price: 8420, change: 2.1, unit: 'barel' },
-  { name: 'Kopi Arabica', symbol: 'KC', price: 45600, change: 3.4, unit: 'kg' },
+  { name: 'Emas Antam', symbol: 'XAU', price: 1458900, change: 12500, changePercent: 0.86, unit: 'per gram' },
+  { name: 'Perak', symbol: 'XAG', price: 17800, change: -150, changePercent: -0.8, unit: 'per gram' },
+  { name: 'Minyak Mentah', symbol: 'OIL', price: 8420, change: 175, changePercent: 2.1, unit: 'per barrel' },
+  { name: 'Kopi Arabica', symbol: 'COFFEE', price: 45600, change: 1500, changePercent: 3.4, unit: 'per kg' },
 ];
 
 const STOCKS_DATA: Stock[] = [
@@ -170,6 +143,8 @@ const SUKUK_DATA: Sukuk[] = [
   { name: 'SR021', coupon: 6.45, maturity: '2029-03-10', price: 101.10, yield: 6.20 },
   { name: 'PBS036', coupon: 5.37, maturity: '2025-08-15', price: 99.45, yield: 5.85 },
   { name: 'PBS037', coupon: 6.87, maturity: '2036-03-15', price: 105.20, yield: 6.35 },
+  { name: 'SBSN032', coupon: 7.25, maturity: '2030-06-15', price: 102.80, yield: 7.05 },
+  { name: 'SBSN033', coupon: 8.15, maturity: '2035-12-20', price: 108.50, yield: 7.50 }
 ];
 
 const MUTUAL_FUNDS_DATA: MutualFund[] = [
@@ -177,6 +152,10 @@ const MUTUAL_FUNDS_DATA: MutualFund[] = [
   { name: 'Mandiri Investa Dana Syariah', nav: 2145.12, return1y: 4.85, risk: 'Low', type: 'Fixed Income' },
   { name: 'BNP Paribas Pesona Syariah', nav: 18450.25, return1y: 12.45, risk: 'High', type: 'Equity' },
   { name: 'Schroder Syariah Balanced', nav: 3450.12, return1y: 8.12, risk: 'Medium', type: 'Balanced' },
+  { name: 'Danareksa Mawar Syariah', nav: 1250.80, return1y: 6.75, risk: 'Medium', type: 'Equity' },
+  { name: 'Batavia Dana Syariah', nav: 2850.45, return1y: 9.25, risk: 'High', type: 'Equity' },
+  { name: 'Manulife Syariah Amanah', nav: 1750.30, return1y: 7.85, risk: 'Medium', type: 'Balanced' },
+  { name: 'BNI Asset Management Syariah', nav: 2150.90, return1y: 5.95, risk: 'Low', type: 'Fixed Income' }
 ];
 
 const TRANSLATIONS = {
@@ -234,781 +213,7 @@ const TRANSLATIONS = {
     topHolding: 'Kepemilikan Utama',
     expenseRatio: 'Rasio Biaya',
     aum: 'Dana Kelolaan',
-    goldCalculator: 'Kalkulator Emas',
-    goldTrading: 'Trading Emas',
-    shariahInvestments: 'Investasi Syariah',
-    investmentCalculator: 'Kalkulator Investasi',
-    goldPrice: 'Harga Emas',
-    goldWeight: 'Berat Emas',
-    calculate: 'Hitung',
-    investmentAmount: 'Jumlah Investasi',
-    expectedReturn: 'Ekspektasi Return',
-    investmentPeriod: 'Jangka Waktu',
-    totalValue: 'Total Nilai',
-    profitLoss: 'Keuntungan/Kerugian',
-    buyGold: 'Beli Emas',
-    sellGold: 'Jual Emas',
-    goldPortfolio: 'Portfolio Emas',
-    marketAnalysis: 'Analisis Pasar',
-    performance: 'Performa',
-    yield: 'Yield',
-    maturity: 'Jatuh Tempo',
-    coupon: 'Kupon',
-    rating: 'Rating',
-    riskLevel: 'Tingkat Risiko',
-    nav: 'NAV',
-    return1y: 'Return 1 Tahun',
-    minInvestment: 'Investasi Minimal',
-    fundManager: 'Manajer Fund',
-    inceptionDate: 'Tanggal Mulai',
-    shariahCompliance: 'Kepatuhan Syariah',
-    halalCertified: 'Sertifikasi Halal',
-    investmentProducts: 'Produk Investasi',
-    productDetails: 'Detail Produk',
-    viewAll: 'Lihat Semua',
-    addToPortfolio: 'Tambah ke Portfolio',
-    compareProducts: 'Bandingkan Produk',
-    professionalView: 'View Profesional',
-    advancedChart: 'Chart Lanjutan',
-    technicalAnalysis: 'Analisis Teknikal',
-    fundamentalAnalysis: 'Analisis Fundamental',
-    marketSentiment: 'Sentimen Pasar',
-    realTimeData: 'Data Real-time',
-    historicalData: 'Data Historis',
-    priceAlert: 'Notifikasi Harga',
-    setAlert: 'Set Notifikasi',
-    watchlist: 'Watchlist',
-    addToWatchlist: 'Tambah ke Watchlist',
-    removeFromWatchlist: 'Hapus dari Watchlist',
-    portfolioValue: 'Nilai Portfolio',
-    totalReturn: 'Total Return',
-    riskProfile: 'Profil Risiko',
-    investmentGoals: 'Tujuan Investasi',
-    recommendedProducts: 'Produk Direkomendasikan',
-    trendingProducts: 'Produk Trending',
-    newProducts: 'Produk Baru',
-    topPerformers: 'Performer Terbaik',
-    category: 'Kategori',
-    subCategory: 'Sub Kategori',
-    filter: 'Filter',
-    sort: 'Urutkan',
-    search: 'Cari',
-    searchProducts: 'Cari Produk',
-    noResults: 'Tidak Ada Hasil',
-    tryAgain: 'Coba Lagi',
-    loading: 'Memuat...',
-    error: 'Error',
-    retry: 'Ulangi',
-    success: 'Berhasil',
-    failed: 'Gagal',
-    confirm: 'Konfirmasi',
-    cancel: 'Batal',
-    save: 'Simpan',
-    edit: 'Edit',
-    delete: 'Hapus',
-    update: 'Update',
-    create: 'Buat',
-    submit: 'Submit',
-    reset: 'Reset',
-    clear: 'Hapus',
-    close: 'Tutup',
-    back: 'Kembali',
-    next: 'Lanjut',
-    previous: 'Sebelumnya',
-    finish: 'Selesai',
-    start: 'Mulai',
-    pause: 'Pause',
-    resume: 'Lanjutkan',
-    stop: 'Stop',
-    refresh: 'Refresh',
-    reload: 'Reload',
-    download: 'Download',
-    upload: 'Upload',
-    export: 'Export',
-    import: 'Import',
-    print: 'Print',
-    share: 'Bagikan',
-    copy: 'Salin',
-    move: 'Pindah',
-    rename: 'Ubah Nama',
-    duplicate: 'Duplikat',
-    merge: 'Gabung',
-    split: 'Pisah',
-    archive: 'Arsip',
-    unarchive: 'Batal Arsip',
-    favorite: 'Favorit',
-    unfavorite: 'Batal Favorit',
-    like: 'Suka',
-    unlike: 'Batal Suka',
-    follow: 'Ikuti',
-    unfollow: 'Batal Ikuti',
-    subscribe: 'Berlangganan',
-    unsubscribe: 'Berhenti Berlangganan',
-    notification: 'Notifikasi',
-    notifications: 'Notifikasi',
-    message: 'Pesan',
-    messages: 'Pesan',
-    chat: 'Chat',
-    help: 'Bantuan',
-    support: 'Support',
-    faq: 'FAQ',
-    terms: 'Syarat & Ketentuan',
-    privacy: 'Kebijakan Privasi',
-    about: 'Tentang',
-    contact: 'Kontak',
-    feedback: 'Feedback',
-    report: 'Laporkan',
-    flag: 'Tandai',
-    block: 'Blokir',
-    unblock: 'Batal Blokir',
-    verify: 'Verifikasi',
-    verified: 'Terverifikasi',
-    unverified: 'Terverifikasi',
-    online: 'Online',
-    offline: 'Offline',
-    active: 'Aktif',
-    inactive: 'Tidak Aktif',
-    enabled: 'Diaktifkan',
-    disabled: 'Dinonaktifkan',
-    visible: 'Terlihat',
-    hidden: 'Tersembunyi',
-    public: 'Publik',
-    private: 'Privat',
-    open: 'Buka',
-    closed: 'Tutup',
-    available: 'Tersedia',
-    unavailable: 'Tidak Tersedia',
-    ready: 'Siap',
-    busy: 'Sibuk',
-    away: 'Away',
-    pending: 'Pending',
-    completed: 'Selesai',
-    cancelled: 'Dibatalkan',
-    rejected: 'Ditolak',
-    approved: 'Disetujui',
-    processing: 'Diproses',
-    processed: 'Diproses',
-    failed: 'Gagal',
-    success: 'Berhasil',
-    warning: 'Peringatan',
-    info: 'Info',
-    error: 'Error',
-    debug: 'Debug',
-    trace: 'Trace',
-    critical: 'Kritis',
-    fatal: 'Fatal',
-    emergency: 'Darurat',
-    alert: 'Alert',
-    notice: 'Pemberitahuan',
-    tip: 'Tip',
-    suggestion: 'Saran',
-    recommendation: 'Rekomendasi',
-    advice: 'Saran',
-    guidance: 'Panduan',
-    instruction: 'Instruksi',
-    direction: 'Arah',
-    location: 'Lokasi',
-    address: 'Alamat',
-    coordinate: 'Koordinat',
-    map: 'Peta',
-    navigation: 'Navigasi',
-    route: 'Rute',
-    destination: 'Tujuan',
-    currentLocation: 'Lokasi Saat Ini',
-    nearby: 'Dekat',
-    distance: 'Jarak',
-    duration: 'Durasi',
-    estimatedTime: 'Perkiraan Waktu',
-    actualTime: 'Waktu Aktual',
-    delay: 'Delay',
-    onTime: 'Tepat Waktu',
-    early: 'Awal',
-    late: 'Terlambat',
-    schedule: 'Jadwal',
-    appointment: 'Janji',
-    meeting: 'Meeting',
-    event: 'Event',
-    conference: 'Konferensi',
-    webinar: 'Webinar',
-    workshop: 'Workshop',
-    training: 'Training',
-    course: 'Kursus',
-    lesson: 'Pelajaran',
-    tutorial: 'Tutorial',
-    guide: 'Panduan',
-    documentation: 'Dokumentasi',
-    manual: 'Manual',
-    handbook: 'Handbook',
-    reference: 'Referensi',
-    glossary: 'Glosarium',
-    dictionary: 'Kamus',
-    encyclopedia: 'Ensiklopedia',
-    wiki: 'Wiki',
-    blog: 'Blog',
-    article: 'Artikel',
-    news: 'Berita',
-    update: 'Update',
-    announcement: 'Pengumuman',
-    pressRelease: 'Press Release',
-    newsletter: 'Newsletter',
-    magazine: 'Majalah',
-    journal: 'Jurnal',
-    report: 'Laporan',
-    research: 'Riset',
-    study: 'Studi',
-    analysis: 'Analisis',
-    survey: 'Survei',
-    poll: 'Polling',
-    questionnaire: 'Kuesioner',
-    form: 'Formulir',
-    application: 'Aplikasi',
-    registration: 'Registrasi',
-    login: 'Login',
-    logout: 'Logout',
-    signup: 'Daftar',
-    signin: 'Masuk',
-    signout: 'Keluar',
-    profile: 'Profil',
-    account: 'Akun',
-    settings: 'Pengaturan',
-    preferences: 'Preferensi',
-    configuration: 'Konfigurasi',
-    customization: 'Kustomisasi',
-    personalization: 'Personalisasi',
-    dashboard: 'Dashboard',
-    panel: 'Panel',
-    widget: 'Widget',
-    component: 'Komponen',
-    module: 'Modul',
-    plugin: 'Plugin',
-    extension: 'Ekstensi',
-    addOn: 'Add-on',
-    integration: 'Integrasi',
-    connection: 'Koneksi',
-    sync: 'Sinkronisasi',
-    backup: 'Backup',
-    restore: 'Restore',
-    recovery: 'Recovery',
-    maintenance: 'Pemeliharaan',
-    update: 'Update',
-    upgrade: 'Upgrade',
-    downgrade: 'Downgrade',
-    version: 'Versi',
-    release: 'Rilis',
-    build: 'Build',
-    deploy: 'Deploy',
-    publish: 'Publish',
-    distribute: 'Distribusikan',
-    install: 'Install',
-    uninstall: 'Uninstall',
-    setup: 'Setup',
-    configure: 'Konfigurasi',
-    initialize: 'Inisialisasi',
-    activate: 'Aktivasi',
-    deactivate: 'Deaktivasi',
-    enable: 'Aktifkan',
-    disable: 'Nonaktifkan',
-    turnOn: 'Hidupkan',
-    turnOff: 'Matikan',
-    start: 'Mulai',
-    stop: 'Stop',
-    restart: 'Restart',
-    shutdown: 'Shutdown',
-    reboot: 'Reboot',
-    powerOn: 'Hidupkan',
-    powerOff: 'Matikan',
-    sleep: 'Sleep',
-    hibernate: 'Hibernate',
-    lock: 'Kunci',
-    unlock: 'Buka Kunci',
-    secure: 'Aman',
-    encrypt: 'Enkripsi',
-    decrypt: 'Dekripsi',
-    authenticate: 'Autentikasi',
-    authorize: 'Otorisasi',
-    permission: 'Izin',
-    access: 'Akses',
-    deny: 'Tolak',
-    grant: 'Berikan',
-    revoke: 'Cabut',
-    block: 'Blokir',
-    unblock: 'Buka Blokir',
-    ban: 'Banned',
-    unban: 'Unbanned',
-    suspend: 'Suspend',
-    unsuspend: 'Unsuspend',
-    mute: 'Mute',
-    unmute: 'Unmute',
-    ignore: 'Abaikan',
-    unignore: 'Batal Abaikan',
-    hide: 'Sembunyikan',
-    show: 'Tampilkan',
-    reveal: 'Perlihatkan',
-    conceal: 'Sembunyikan',
-    expose: 'Ekspos',
-    protect: 'Lindungi',
-    unprotect: 'Batal Lindungi',
-    shield: 'Perisai',
-    armor: 'Armor',
-    defense: 'Pertahanan',
-    attack: 'Serangan',
-    vulnerability: 'Kerentanan',
-    threat: 'Ancaman',
-    risk: 'Risiko',
-    safety: 'Keamanan',
-    security: 'Keamanan',
-    privacy: 'Privasi',
-    confidentiality: 'Kerahasiaan',
-    integrity: 'Integritas',
-    availability: 'Ketersediaan',
-    reliability: 'Keandalan',
-    performance: 'Performa',
-    efficiency: 'Efisiensi',
-    effectiveness: 'Efektivitas',
-    productivity: 'Produktivitas',
-    quality: 'Kualitas',
-    standard: 'Standar',
-    compliance: 'Kepatuhan',
-    regulation: 'Regulasi',
-    policy: 'Kebijakan',
-    procedure: 'Prosedur',
-    process: 'Proses',
-    workflow: 'Workflow',
-    pipeline: 'Pipeline',
-    task: 'Tugas',
-    activity: 'Aktivitas',
-    operation: 'Operasi',
-    transaction: 'Transaksi',
-    execution: 'Eksekusi',
-    implementation: 'Implementasi',
-    deployment: 'Deployment',
-    testing: 'Testing',
-    validation: 'Validasi',
-    verification: 'Verifikasi',
-    monitoring: 'Monitoring',
-    logging: 'Logging',
-    tracking: 'Tracking',
-    auditing: 'Auditing',
-    inspection: 'Inspeksi',
-    review: 'Review',
-    evaluation: 'Evaluasi',
-    assessment: 'Penilaian',
-    measurement: 'Pengukuran',
-    metrics: 'Metrik',
-    analytics: 'Analytics',
-    statistics: 'Statistik',
-    data: 'Data',
-    information: 'Informasi',
-    knowledge: 'Pengetahuan',
-    wisdom: 'Kebijaksanaan',
-    insight: 'Wawasan',
-    understanding: 'Pemahaman',
-    learning: 'Pembelajaran',
-    education: 'Pendidikan',
-    training: 'Training',
-    development: 'Pengembangan',
-    growth: 'Pertumbuhan',
-    improvement: 'Peningkatan',
-    optimization: 'Optimasi',
-    enhancement: 'Peningkatan',
-    refinement: 'Perbaikan',
-    modification: 'Modifikasi',
-    adjustment: 'Penyesuaian',
-    adaptation: 'Adaptasi',
-    evolution: 'Evolusi',
-    transformation: 'Transformasi',
-    revolution: 'Revolusi',
-    innovation: 'Inovasi',
-    creativity: 'Kreativitas',
-    inspiration: 'Inspirasi',
-    imagination: 'Imajinasi',
-    intuition: 'Intuisi',
-    instinct: 'Insting',
-    feeling: 'Perasaan',
-    emotion: 'Emosi',
-    mood: 'Suasana Hati',
-    attitude: 'Sikap',
-    behavior: 'Perilaku',
-    character: 'Karakter',
-    personality: 'Kepribadian',
-    identity: 'Identitas',
-    self: 'Diri',
-    ego: 'Ego',
-    pride: 'Kebanggaan',
-    humility: 'Kerendahan Hati',
-    confidence: 'Kepercayaan Diri',
-    courage: 'Keberanian',
-    strength: 'Kekuatan',
-    weakness: 'Kelemahan',
-    power: 'Kekuasaan',
-    control: 'Kontrol',
-    freedom: 'Kebebasan',
-    independence: 'Kemandirian',
-    dependence: 'Ketergantungan',
-    interdependence: 'Interdependensi',
-    connection: 'Koneksi',
-    relationship: 'Hubungan',
-    communication: 'Komunikasi',
-    interaction: 'Interaksi',
-    engagement: 'Keterlibatan',
-    participation: 'Partisipasi',
-    collaboration: 'Kolaborasi',
-    cooperation: 'Kerjasama',
-    partnership: 'Kemitraan',
-    alliance: 'Aliansi',
-    coalition: 'Koalisi',
-    federation: 'Federasi',
-    union: 'Uni',
-    association: 'Asosiasi',
-    organization: 'Organisasi',
-    institution: 'Institusi',
-    establishment: 'Lembaga',
-    foundation: 'Yayasan',
-    corporation: 'Korporasi',
-    company: 'Perusahaan',
-    business: 'Bisnis',
-    enterprise: 'Enterprise',
-    venture: 'Venture',
-    project: 'Proyek',
-    initiative: 'Inisiatif',
-    program: 'Program',
-    campaign: 'Kampanye',
-    movement: 'Gerakan',
-    cause: 'Penyebab',
-    mission: 'Misi',
-    vision: 'Visi',
-    goal: 'Tujuan',
-    objective: 'Objektif',
-    target: 'Target',
-    aim: 'Sasaran',
-    purpose: 'Tujuan',
-    reason: 'Alasan',
-    motive: 'Motif',
-    intention: 'Niat',
-    plan: 'Rencana',
-    strategy: 'Strategi',
-    tactic: 'Taktik',
-    approach: 'Pendekatan',
-    method: 'Metode',
-    technique: 'Teknik',
-    skill: 'Keterampilan',
-    ability: 'Kemampuan',
-    talent: 'Bakat',
-    gift: 'Hadiah',
-    potential: 'Potensial',
-    capacity: 'Kapasitas',
-    capability: 'Kemampuan',
-    competence: 'Kompetensi',
-    expertise: 'Keahlian',
-    mastery: 'Penguasaan',
-    proficiency: 'Kefasihan',
-    fluency: 'Kelancaran',
-    literacy: 'Literasi',
-    numeracy: 'Numerasi',
-    awareness: 'Kesadaran',
-    consciousness: 'Kesadaran',
-    mindfulness: 'Kesadaran Penuh',
-    meditation: 'Meditasi',
-    contemplation: 'Kontemplasi',
-    reflection: 'Refleksi',
-    introspection: 'Introspeksi',
-    selfAwareness: 'Kesadaran Diri',
-    selfImprovement: 'Peningkatan Diri',
-    selfDevelopment: 'Pengembangan Diri',
-    selfCare: 'Perawatan Diri',
-    selfLove: 'Cinta Diri',
-    selfEsteem: 'Harga Diri',
-    selfRespect: 'Hormat Diri',
-    selfWorth: 'Nilai Diri',
-    selfConfidence: 'Kepercayaan Diri',
-    selfDiscipline: 'Disiplin Diri',
-    selfControl: 'Kontrol Diri',
-    selfManagement: 'Manajemen Diri',
-    selfLeadership: 'Kepemimpinan Diri',
-    selfMotivation: 'Motivasi Diri',
-    selfRegulation: 'Regulasi Diri',
-    selfReflection: 'Refleksi Diri',
-    selfEvaluation: 'Evaluasi Diri',
-    selfAssessment: 'Penilaian Diri',
-    selfCriticism: 'Kritik Diri',
-    selfAcceptance: 'Penerimaan Diri',
-    selfForgiveness: 'Pemaafan Diri',
-    selfCompassion: 'Kasih Sayang Diri',
-    selfEmpathy: 'Empati Diri',
-    selfUnderstanding: 'Pemahaman Diri',
-    selfKnowledge: 'Pengetahuan Diri',
-    selfRealization: 'Realisasi Diri',
-    selfActualization: 'Aktualisasi Diri',
-    selfTranscendence: 'Transendensi Diri',
-    selfTransformation: 'Transformasi Diri',
-    selfEvolution: 'Evolusi Diri',
-    selfGrowth: 'Pertumbuhan Diri',
-    selfLearning: 'Pembelajaran Diri',
-    selfTeaching: 'Pengajaran Diri',
-    selfMentoring: 'Mentoring Diri',
-    selfCoaching: 'Coaching Diri',
-    selfGuidance: 'Bimbingan Diri',
-    selfSupport: 'Dukungan Diri',
-    selfHelp: 'Bantuan Diri',
-    selfService: 'Layanan Diri',
-    selfSufficiency: 'Kemandirian Diri',
-    selfReliance: 'Kemandirian Diri',
-    selfSustainability: 'Keberlanjutan Diri',
-    selfPreservation: 'Pelestarian Diri',
-    selfProtection: 'Perlindungan Diri',
-    selfDefense: 'Pertahanan Diri',
-    selfSecurity: 'Keamanan Diri',
-    selfSafety: 'Keselamatan Diri',
-    selfWellness: 'Kesejahteraan Diri',
-    selfHealth: 'Kesehatan Diri',
-    selfFitness: 'Kebugaran Diri',
-    selfNutrition: 'Nutrisi Diri',
-    selfExercise: 'Olahraga Diri',
-    selfTraining: 'Training Diri',
-    selfPractice: 'Praktik Diri',
-    selfRehearsal: 'Latihan Diri',
-    selfPerformance: 'Performa Diri',
-    selfPresentation: 'Presentasi Diri',
-    selfExpression: 'Ekspresi Diri',
-    selfCommunication: 'Komunikasi Diri',
-    selfArticulation: 'Artikulasi Diri',
-    selfClarity: 'Kejelasan Diri',
-    selfFocus: 'Fokus Diri',
-    selfConcentration: 'Konsentrasi Diri',
-    selfAttention: 'Perhatian Diri',
-    selfAwareness: 'Kesadaran Diri',
-    selfMindfulness: 'Kesadaran Penuh Diri',
-    selfPresence: 'Kehadiran Diri',
-    selfGrounding: 'Pembumian Diri',
-    selfCentering: 'Pemusatan Diri',
-    selfBalancing: 'Keseimbangan Diri',
-    selfHarmonizing: 'Harmonisasi Diri',
-    selfAligning: 'Penyelarasan Diri',
-    selfIntegrating: 'Integrasi Diri',
-    selfUnifying: 'Penyatuan Diri',
-    selfWholeness: 'Keseluruhan Diri',
-    selfCompleteness: 'Kelengkapan Diri',
-    selfPerfection: 'Kesempurnaan Diri',
-    selfExcellence: 'Keunggulan Diri',
-    selfMastery: 'Penguasaan Diri',
-    selfWisdom: 'Kebijaksanaan Diri',
-    selfEnlightenment: 'Pencerahan Diri',
-    selfAwakening: 'Kebangkitan Diri',
-    selfRealization: 'Realisasi Diri',
-    selfDiscovery: 'Penemuan Diri',
-    selfExploration: 'Eksplorasi Diri',
-    selfAdventure: 'Petualangan Diri',
-    selfJourney: 'Perjalanan Diri',
-    selfPath: 'Jalur Diri',
-    selfWay: 'Cara Diri',
-    selfStyle: 'Gaya Diri',
-    selfFashion: 'Mode Diri',
-    selfImage: 'Citra Diri',
-    selfAppearance: 'Penampilan Diri',
-    selfGrooming: 'Perawatan Diri',
-    selfHygiene: 'Higienitas Diri',
-    selfCleanliness: 'Kebersihan Diri',
-    selfOrder: 'Urutan Diri',
-    selfOrganization: 'Organisasi Diri',
-    selfStructure: 'Struktur Diri',
-    selfSystem: 'Sistem Diri',
-    selfFramework: 'Kerangka Diri',
-    selfModel: 'Model Diri',
-    selfPattern: 'Pola Diri',
-    selfTemplate: 'Template Diri',
-    selfBlueprint: 'Cetak Biru Diri',
-    selfDesign: 'Desain Diri',
-    selfArchitecture: 'Arsitektur Diri',
-    selfConstruction: 'Konstruksi Diri',
-    selfBuilding: 'Pembangunan Diri',
-    selfCreation: 'Penciptaan Diri',
-    selfManifestation: 'Manifestasi Diri',
-    selfExpression: 'Ekspresi Diri',
-    selfArtistry: 'Keartisan Diri',
-    selfCreativity: 'Kreativitas Diri',
-    selfInnovation: 'Inovasi Diri',
-    selfInvention: 'Penemuan Diri',
-    selfBreakthrough: 'Terobosan Diri',
-    selfRevolution: 'Revolusi Diri',
-    selfTransformation: 'Transformasi Diri',
-    selfEvolution: 'Evolusi Diri',
-    selfProgress: 'Kemajuan Diri',
-    selfAdvancement: 'Kemajuan Diri',
-    selfDevelopment: 'Pengembangan Diri',
-    selfImprovement: 'Peningkatan Diri',
-    selfEnhancement: 'Peningkatan Diri',
-    selfOptimization: 'Optimasi Diri',
-    selfMaximization: 'Maksimisasi Diri',
-    selfUtilization: 'Utilisasi Diri',
-    selfApplication: 'Aplikasi Diri',
-    selfImplementation: 'Implementasi Diri',
-    selfExecution: 'Eksekusi Diri',
-    selfOperation: 'Operasi Diri',
-    selfFunction: 'Fungsi Diri',
-    selfPurpose: 'Tujuan Diri',
-    selfRole: 'Peran Diri',
-    selfMission: 'Misi Diri',
-    selfVision: 'Visi Diri',
-    selfCalling: 'Panggilan Diri',
-    selfDestiny: 'Takdir Diri',
-    selfFate: 'Nasib Diri',
-    selfKarma: 'Karma Diri',
-    selfDharma: 'Dharma Diri',
-    selfPath: 'Jalur Diri',
-    selfJourney: 'Perjalanan Diri',
-    selfQuest: 'Pencarian Diri',
-    selfSearch: 'Pencarian Diri',
-    selfSeeking: 'Pencarian Diri',
-    selfFinding: 'Penemuan Diri',
-    selfDiscovery: 'Penemuan Diri',
-    selfRealization: 'Realisasi Diri',
-    selfAwakening: 'Kebangkitan Diri',
-    selfEnlightenment: 'Pencerahan Diri',
-    selfLiberation: 'Pembebasan Diri',
-    selfFreedom: 'Kebebasan Diri',
-    selfIndependence: 'Kemandirian Diri',
-    selfSovereignty: 'Kedaulatan Diri',
-    selfAutonomy: 'Otonomi Diri',
-    selfAgency: 'Agen Diri',
-    selfEmpowerment: 'Pemberdayaan Diri',
-    selfStrength: 'Kekuatan Diri',
-    selfPower: 'Kekuasaan Diri',
-    selfAuthority: 'Otoritas Diri',
-    selfLeadership: 'Kepemimpinan Diri',
-    selfInfluence: 'Pengaruh Diri',
-    selfImpact: 'Dampak Diri',
-    selfLegacy: 'Warisan Diri',
-    selfContribution: 'Kontribusi Diri',
-    selfService: 'Layanan Diri',
-    selfGiving: 'Pemberian Diri',
-    selfGenerosity: 'Kedermawanan Diri',
-    selfCompassion: 'Kasih Sayang Diri',
-    selfKindness: 'Kebaikan Diri',
-    selfLove: 'Cinta Diri',
-    selfJoy: 'Kegembiraan Diri',
-    selfHappiness: 'Kebahagiaan Diri',
-    selfBliss: 'Kebahagiaan Diri',
-    selfPeace: 'Kedamaian Diri',
-    selfSerenity: 'Ketenangan Diri',
-    selfTranquility: 'Ketentraman Diri',
-    selfCalm: 'Ketenangan Diri',
-    selfStillness: 'Keheningan Diri',
-    selfSilence: 'Keheningan Diri',
-    selfQuietness: 'Ketenangan Diri',
-    selfRest: 'Istirahat Diri',
-    selfRelaxation: 'Relaksasi Diri',
-    selfComfort: 'Kenyamanan Diri',
-    selfEase: 'Kemudahan Diri',
-    selfGrace: 'Kemurahan Diri',
-    selfElegance: 'Keanggunan Diri',
-    selfBeauty: 'Kecantikan Diri',
-    selfAttractiveness: 'Daya Tarik Diri',
-    selfCharm: 'Pesona Diri',
-    selfCharisma: 'Karisma Diri',
-    selfMagnetism: 'Magnetisme Diri',
-    selfAura: 'Aura Diri',
-    selfEnergy: 'Energi Diri',
-    selfVibration: 'Vibrasi Diri',
-    selfFrequency: 'Frekuensi Diri',
-    selfResonance: 'Resonansi Diri',
-    selfHarmony: 'Harmoni Diri',
-    selfBalance: 'Keseimbangan Diri',
-    selfEquilibrium: 'Keseimbangan Diri',
-    selfStability: 'Stabilitas Diri',
-    selfGroundedness: 'Pembumian Diri',
-    selfCenteredness: 'Pemusatan Diri',
-    selfAlignment: 'Penyelarasan Diri',
-    selfIntegration: 'Integrasi Diri',
-    selfUnity: 'Kesatuan Diri',
-    selfOneness: 'Keesaan Diri',
-    selfWholeness: 'Keseluruhan Diri',
-    selfCompleteness: 'Kelengkapan Diri',
-    selfPerfection: 'Kesempurnaan Diri',
-    selfFullness: 'Kepenuhan Diri',
-    selfAbundance: 'Kelimpahan Diri',
-    selfProsperity: 'Kemakmuran Diri',
-    selfWealth: 'Kekayaan Diri',
-    selfRichness: 'Kekayaan Diri',
-    selfOpulence: 'Kemewahan Diri',
-    selfLuxury: 'Kemewahan Diri',
-    selfAffluence: 'Kemakmuran Diri',
-    selfSuccess: 'Kesuksesan Diri',
-    selfAchievement: 'Pencapaian Diri',
-    selfAccomplishment: 'Pencapaian Diri',
-    selfVictory: 'Kemenangan Diri',
-    selfTriumph: 'Kemenangan Diri',
-    selfWinning: 'Kemenangan Diri',
-    selfExcellence: 'Keunggulan Diri',
-    selfGreatness: 'Kehebatan Diri',
-    selfBrilliance: 'Kecemerlangan Diri',
-    selfGenius: 'Kejeniusan Diri',
-    selfTalent: 'Bakat Diri',
-    selfGift: 'Hadiah Diri',
-    selfAbility: 'Kemampuan Diri',
-    selfSkill: 'Keterampilan Diri',
-    selfExpertise: 'Keahlian Diri',
-    selfMastery: 'Penguasaan Diri',
-    selfProficiency: 'Kefasihan Diri',
-    selfCompetence: 'Kompetensi Diri',
-    selfCapability: 'Kemampuan Diri',
-    selfCapacity: 'Kapasitas Diri',
-    selfPotential: 'Potensial Diri',
-    selfPromise: 'Janji Diri',
-    selfHope: 'Harapan Diri',
-    selfDream: 'Mimpi Diri',
-    selfAspiration: 'Aspirasi Diri',
-    selfAmbition: 'Ambisi Diri',
-    selfDesire: 'Keinginan Diri',
-    selfPassion: 'Gairah Diri',
-    selfEnthusiasm: 'Antusiasme Diri',
-    selfExcitement: 'Kegembiraan Diri',
-    selfThrill: 'Kegembiraan Diri',
-    selfRush: 'Rush Diri',
-    selfHigh: 'Tinggi Diri',
-    selfEuphoria: 'Euforia Diri',
-    selfEcstasy: 'Ekstasi Diri',
-    selfBliss: 'Kebahagiaan Diri',
-    selfJoy: 'Kegembiraan Diri',
-    selfHappiness: 'Kebahagiaan Diri',
-    selfContentment: 'Kepuasan Diri',
-    selfSatisfaction: 'Kepuasan Diri',
-    selfFulfillment: 'Pemenuhan Diri',
-    selfCompletion: 'Penyelesaian Diri',
-    selfRealization: 'Realisasi Diri',
-    selfActualization: 'Aktualisasi Diri',
-    selfExpression: 'Ekspresi Diri',
-    selfCreativity: 'Kreativitas Diri',
-    selfArtistry: 'Keartisan Diri',
-    selfBeauty: 'Kecantikan Diri',
-    selfElegance: 'Keanggunan Diri',
-    selfGrace: 'Kemurahan Diri',
-    selfCharm: 'Pesona Diri',
-    selfStyle: 'Gaya Diri',
-    selfFashion: 'Mode Diri',
-    selfTaste: 'Selera Diri',
-    selfPreference: 'Preferensi Diri',
-    selfChoice: 'Pilihan Diri',
-    selfDecision: 'Keputusan Diri',
-    selfJudgment: 'Penilaian Diri',
-    selfWisdom: 'Kebijaksanaan Diri',
-    selfKnowledge: 'Pengetahuan Diri',
-    selfUnderstanding: 'Pemahaman Diri',
-    selfInsight: 'Wawasan Diri',
-    selfIntuition: 'Intuisi Diri',
-    selfInstinct: 'Insting Diri',
-    selfGut: 'Perut Diri',
-    selfFeeling: 'Perasaan Diri',
-    selfEmotion: 'Emosi Diri',
-    selfMood: 'Suasana Hati Diri',
-    selfAttitude: 'Sikap Diri',
-    selfBehavior: 'Perilaku Diri',
-    selfCharacter: 'Karakter Diri',
-    selfPersonality: 'Kepribadian Diri',
-    selfIdentity: 'Identitas Diri',
-    selfSelf: 'Diri Diri',
-    selfEgo: 'Ego Diri',
-    selfPride: 'Kebanggaan Diri',
-            aiImageAnalysis: 'Analisis Gambar AI',
+    aiImageAnalysis: 'Analisis Gambar AI',
     uploadChart: 'Unggah grafik atau dokumen',
     analyze: 'Analisis',
     clear: 'Hapus',
@@ -1060,7 +265,7 @@ const TRANSLATIONS = {
     owner: 'Owner',
     shares: 'Shares',
     aiAnalysisDetail: 'Comprehensive report covering technical analysis, fundamentals, and shariah compliance sentiment for 1 selected ticker.',
-    tagline: 'Syariah Financial Analysis',
+    tagline: 'Syariah Financial Analysis - Modern Investment Vibe',
     home: 'Home',
     maps: 'Maps',
     groups: 'Groups',
@@ -1127,12 +332,12 @@ const TermsConditionsModal = ({ lang = 'id', onClose }: { lang?: Language, onClo
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-xl font-bold text-teal-500">Syarat dan Ketentuan</h2>
+            <h2 className="text-xl font-bold text-teal-500">{lang === 'id' ? 'Syarat dan Ketentuan' : 'Terms & Conditions'}</h2>
             <button
               onClick={onClose}
-              className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-2xl"
+              className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-bold px-3 py-1 border border-[var(--border-color)] rounded hover:border-teal-500 transition-all"
             >
-              ×
+              {lang === 'id' ? 'Tutup' : 'Close'}
             </button>
           </div>
           
@@ -1196,7 +401,7 @@ const TourComponent = ({ lang = 'id', onClose }: { lang?: Language, onClose: () 
   const tourSteps = [
     {
       title: 'Selamat Datang di BLUBLUB',
-      content: 'Platform analisis keuangan syariah profesional. Mari jelajahi fitur-fitur unggulan kami.',
+      content: 'Platform analisis keuangan syariah profesional. Mari jelajahi kemampuan platform kami.',
       detail: 'BLUBLUB menyediakan tools analisis saham, emas, sukuk dan reksadana syariah dengan teknologi AI canggih.',
       target: '.logo-section'
     },
@@ -1212,7 +417,7 @@ const TourComponent = ({ lang = 'id', onClose }: { lang?: Language, onClose: () 
       detail: 'AI kami menggunakan machine learning untuk analisis teknikal, fundamental, dan sentimen pasar secara real-time dengan bahasa Gen Z yang profesional.',
       target: '.ai-analysis-section'
     },
-        {
+    {
       title: 'Emas Trading View',
       content: 'Platform trading emas real-time dengan data lengkap.',
       detail: 'Monitor harga emas Antam secara real-time dengan chart interaktif, timeframe analysis, dan komoditas lainnya. AI analysis untuk prediksi harga emas.',
@@ -1325,9 +530,9 @@ const TourComponent = ({ lang = 'id', onClose }: { lang?: Language, onClose: () 
               </h3>
               <button
                 onClick={onClose}
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xl"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-sm font-bold px-3 py-1 border border-[var(--border-color)] rounded hover:border-teal-500 transition-all"
               >
-                ×
+                {lang === 'id' ? 'Tutup' : 'Close'}
               </button>
             </div>
             
@@ -1384,85 +589,131 @@ const GoldTradingView = ({ lang = 'id' }: { lang?: Language }) => {
   const t = TRANSLATIONS[lang];
   const [selectedTimeframe, setSelectedTimeframe] = useState('1D');
   const [chartType, setChartType] = useState('candlestick');
+  const [goldPrice, setGoldPrice] = useState(1458900);
+  const [priceChange, setPriceChange] = useState(12500);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const timeframes = ['1D', '1W', '1M', '3M', '1Y'];
+  
+  // Simulate real-time price updates
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const change = (Math.random() - 0.5) * 5000;
+      setGoldPrice(prev => prev + change);
+      setPriceChange(change);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+  
+  // TradingView chart initialization
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const container = containerRef.current;
+    container.innerHTML = '';
+
+    const script = document.createElement('script');
+    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+    script.type = 'text/javascript';
+    script.async = true;
+    script.innerHTML = JSON.stringify({
+      "autosize": true,
+      "symbol": "FX_IDC:XAUUSD",
+      "interval": "D",
+      "timezone": "Asia/Jakarta",
+      "theme": "dark",
+      "style": "1",
+      "locale": "en",
+      "enable_publishing": false,
+      "allow_symbol_change": false,
+      "calendar": false,
+      "support_host": "https://www.tradingview.com",
+      "details": true,
+      "hotlist": false,
+      "width": "100%",
+      "height": "400"
+    });
+    
+    container.appendChild(script);
+  }, []);
   
   return (
     <div className="finviz-card p-4">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-[11px] font-black uppercase text-teal-500 flex items-center gap-2">
           <TrendingUp size={14} />
-          Emas Trading View
+          Emas
         </h3>
-        <div className="flex gap-2">
-          {['1D', '1W', '1M', '3M', '1Y'].map((timeframe) => (
-            <button
-              key={timeframe}
-              onClick={() => setSelectedTimeframe(timeframe)}
-              className={`px-2 py-1 text-[10px] rounded ${
-                selectedTimeframe === timeframe
-                  ? 'bg-teal-500 text-black font-bold'
-                  : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)]'
-              }`}
-            >
-              {timeframe}
-            </button>
-          ))}
+      </div>
+
+      {/* Price Display */}
+      <div className="mb-4 p-3 bg-teal-500/5 border border-teal-500/20 rounded-lg">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-[9px] text-[var(--text-muted)]">Harga Emas Antam (per gram)</p>
+            <p className="text-2xl font-black">Rp {goldPrice.toLocaleString('id-ID')}</p>
+            <p className={`text-sm font-bold ${priceChange >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+              {priceChange >= 0 ? '+' : ''}Rp {Math.abs(priceChange).toLocaleString('id-ID')} ({((priceChange / goldPrice) * 100).toFixed(2)}%)
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-[9px] text-[var(--text-muted)]">24H High</p>
+            <p className="text-lg font-bold text-green-500">Rp {(goldPrice + 8000).toLocaleString('id-ID')}</p>
+            <p className="text-[9px] text-[var(--text-muted)] mt-1">24H Low</p>
+            <p className="text-lg font-bold text-red-500">Rp {(goldPrice - 8000).toLocaleString('id-ID')}</p>
+          </div>
         </div>
       </div>
-      
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-        <div className="bg-[var(--bg-tertiary)] p-2 rounded">
-          <p className="text-[9px] text-[var(--text-muted)]">Harga Saat Ini</p>
-          <p className="text-sm font-bold text-teal-500">Rp {GOLD_DATA.currentPrice.toLocaleString('id-ID')}</p>
-        </div>
-        <div className="bg-[var(--bg-tertiary)] p-2 rounded">
-          <p className="text-[9px] text-[var(--text-muted)]">Perubahan</p>
-          <p className={`text-sm font-bold ${GOLD_DATA.changePercent >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-            {GOLD_DATA.changePercent >= 0 ? '+' : ''}{GOLD_DATA.changePercent}%
-          </p>
-        </div>
-        <div className="bg-[var(--bg-tertiary)] p-2 rounded">
-          <p className="text-[9px] text-[var(--text-muted)]">Tertinggi 24J</p>
-          <p className="text-sm font-bold">Rp {GOLD_DATA.high24h.toLocaleString('id-ID')}</p>
-        </div>
-        <div className="bg-[var(--bg-tertiary)] p-2 rounded">
-          <p className="text-[9px] text-[var(--text-muted)]">Terendah 24J</p>
-          <p className="text-sm font-bold">Rp {GOLD_DATA.low24h.toLocaleString('id-ID')}</p>
-        </div>
+
+      {/* TradingView Chart */}
+      <div className="mb-4">
+        <div ref={containerRef} className="w-full h-[400px]" />
       </div>
-      
-      <div className="bg-[var(--bg-tertiary)] h-64 rounded-lg flex items-center justify-center mb-4">
-        <div className="text-center">
-          <TrendingUp size={48} className="text-teal-500 mx-auto mb-2" />
-          <p className="text-[var(--text-secondary)] text-sm">Interactive Chart</p>
-          <p className="text-[var(--text-muted)] text-[10px]">Real-time gold price movements</p>
-        </div>
+
+      {/* Timeframe Selector */}
+      <div className="flex gap-2 mb-4">
+        {timeframes.map((tf) => (
+          <button
+            key={tf}
+            onClick={() => setSelectedTimeframe(tf)}
+            className={`px-3 py-1 text-xs font-bold rounded transition-all ${
+              selectedTimeframe === tf
+                ? 'bg-teal-500 text-black'
+                : 'bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'
+            }`}
+          >
+            {tf}
+          </button>
+        ))}
       </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <AIInsightPanel ticker="XAU" type="stock" complex={true} lang={lang} />
-        <div className="space-y-3">
-          <h4 className="text-[10px] font-black uppercase text-teal-500">Komoditas Lainnya</h4>
-          {COMMODITIES_DATA.slice(1).map((commodity, index) => (
-            <div key={index} className="flex items-center justify-between p-2 bg-[var(--bg-tertiary)] rounded">
-              <div>
-                <p className="text-[10px] font-bold">{commodity.name}</p>
-                <p className="text-[9px] text-[var(--text-muted)]">{commodity.symbol}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-[10px] font-bold">Rp {commodity.price.toLocaleString('id-ID')}</p>
-                <p className={`text-[9px] ${commodity.change >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                  {commodity.change >= 0 ? '+' : ''}{commodity.change}%
-                </p>
-              </div>
+
+      {/* Commodities List */}
+      <div className="space-y-2">
+        <h4 className="text-[10px] font-black uppercase text-teal-500">Komoditas Lainnya</h4>
+        {COMMODITIES_DATA.slice(0, 3).map((commodity, index) => (
+          <div key={index} className="flex items-center justify-between p-2 bg-[var(--bg-tertiary)] rounded">
+            <div className="flex items-center gap-2">
+              <div className={`w-2 h-2 rounded-full ${
+                commodity.change >= 0 ? 'bg-green-500' : 'bg-red-500'
+              }`} />
+              <span className="text-[10px] font-bold">{commodity.name}</span>
             </div>
-          ))}
-        </div>
+            <div className="text-right">
+              <p className="text-[10px] font-bold">Rp {commodity.price.toLocaleString('id-ID')}</p>
+              <p className={`text-[9px] font-bold ${commodity.change >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                {commodity.change >= 0 ? '+' : ''}{commodity.changePercent}%
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+      
+      <div className="mt-4">
+        <AIInsightPanel ticker="XAU" type="stock" complex={true} lang={lang} />
       </div>
     </div>
   );
 };
-
-// --- Investment Calculator Component ---
 const InvestmentCalculator = ({ lang = 'id' }: { lang?: Language }) => {
   const t = TRANSLATIONS[lang];
   const [initialAmount, setInitialAmount] = useState('10000000');
@@ -1691,6 +942,123 @@ const PortfolioRebalance = ({ lang = 'id' }: { lang?: Language }) => {
 
 // --- Components ---
 
+const AIInsightPanel = ({ ticker, type = 'stock', complex = false, lang = 'en' }: { ticker: string, type?: 'stock' | 'sukuk' | 'fund', complex?: boolean, lang?: Language }) => {
+  const [insight, setInsight] = useState<string>('');
+  const [loading, setLoading] = useState(false);
+
+  const generateInsight = async () => {
+    setLoading(true);
+    try {
+      // Fallback responses dalam Gen Z style tanpa emoji
+      const fallbackResponses: { [key: string]: { id: string, en: string } } = {
+        'JII': {
+          id: 'Jakarta Islamic Index lagi wussh banget bro! Index syariah ini outperform IHSG, banyak investor lokal yang mulai aware sama potensi pasar syariah. Sektor konsumer syariah lagi leading, tapi tetep waspada sama global risk ya.',
+          en: 'Jakarta Islamic Index is looking fire! This shariah index is outperforming IHSG, many local investors are becoming aware of the shariah market potential. Consumer shariah sector is leading, but stay cautious of global risks.'
+        },
+        'BRIS': {
+          id: 'BRIS lagi gokil parah! Bank syariah ini terus naik, fundamentalnya super solid. Digital banking adoption lagi peak, jadi prospeknya masih cerah. Tapi ingat, kalau market koreksi, banking sector biasanya ikut kena dampak.',
+          en: 'BRIS is looking awesome! This shariah bank keeps rising, fundamentals are super solid. Digital banking adoption is at its peak, so prospects remain bright. But remember, if market corrects, banking sector usually gets impacted.'
+        },
+        'TLKM': {
+          id: 'TLKM lagi stabil banget, telco giant ini masih jadi blue chip favorite. Dividend yield nya juga lumayan buat long term. 5G rollout masih jadi katalis positif, tapi competition di digital space makin ketat.',
+          en: 'TLKM is very stable, this telco giant remains a favorite blue chip. Dividend yield is decent for long term. 5G rollout is still a positive catalyst, but competition in digital space is getting tighter.'
+        },
+        'XAU': {
+          id: 'Emas lagi viral banget! Safe haven asset ini lagi diburu karena global uncertainty. Inflation concern bikin gold jadi pilihan investor. Tapi watch out Fed policy ya, itu yang biasanya pengaruh banget sama harga emas.',
+          en: 'Gold is going viral! This safe haven asset is being hunted due to global uncertainty. Inflation concerns make gold a preferred choice. But watch out for Fed policy, that usually heavily influences gold prices.'
+        },
+        'SUKUK': {
+          id: 'Sukuk lagi jadi primadona di fixed income space. Yieldnya masih kompetitif dibanding deposito. Government sukuk paling aman, corporate sukuk yieldnya lebih tinggi tapi risknya juga lebih besar. Diversifikasi di sukuk tetep jadi pilihan wise.',
+          en: 'Sukuk is becoming the star in fixed income space. Yields are still competitive compared to deposits. Government sukuk is safest, corporate sukuk has higher yields but also higher risk. Diversification in sukuk remains a wise choice.'
+        },
+        'MUTUALFUND': {
+          id: 'Reksadana syariah lagi hype banget di kalangan anak muda. Saham syariah fund lagi performa gokil karena market lagi bullish. Buat pemula, reksadana jadi cara gampang diversifikasi. Tapi pilih fund yang sesuai risk profile ya.',
+          en: 'Shariah mutual funds are super hyped among young people. Equity shariah funds are performing awesome because market is bullish. For beginners, mutual funds are an easy way to diversify. But choose funds that match your risk profile.'
+        },
+        'PORTFOLIO': {
+          id: 'Portfolio kamu kelihatan well diversified bro! Ada saham blue chip, ada exposure di berbagai sektor. Risk management udah cukup oke. Tapi consider rebalance kalau ada sector yang terlalu dominant. Keep monitoring ya, market dynamics cepet berubah.',
+          en: 'Your portfolio looks well diversified bro! There are blue chip stocks, exposure to various sectors. Risk management is quite good. But consider rebalancing if any sector becomes too dominant. Keep monitoring, market dynamics change quickly.'
+        },
+        'MARKET MAP': {
+          id: 'Market map hari ini mostly green bro! Sektor technology dan consumer lagi leading. Energy sector masih strong karena harga komoditas lagi tinggi. Market breadth lumayan lebar, menunjukkan participation yang luas.',
+          en: 'Market map today is mostly green! Technology and consumer sectors are leading. Energy sector remains strong due to high commodity prices. Market breadth is quite wide, showing broad participation.'
+        },
+        'SECTORS': {
+          id: 'Sektor rotation lagi happening nih. Dari growth ke value sector mungkin. Financials lagi strong karena interest rate expectation. Consumer staples tetep jadi defensive play. Tech sector lagi consolidation after big run up.',
+          en: 'Sector rotation is happening. Maybe from growth to value sectors. Financials are strong due to interest rate expectations. Consumer staples remain defensive play. Tech sector is consolidating after big run up.'
+        },
+        'ECONOMY': {
+          id: 'Economic data mixed tapi overall masih okay. Inflation masih jadi concern tapi mulai ada tanda-tanda cooling. GDP growth masih decent, employment data stable. Central bank policy jadi kunci market movement ke depan.',
+          en: 'Economic data is mixed but overall still okay. Inflation remains a concern but there are signs of cooling. GDP growth is still decent, employment data stable. Central bank policy becomes key for future market movement.'
+        },
+        'INSIDER TRADING': {
+          id: 'Insider trading activity menunjukkan confidence dari internal company. Buying activity lebih tinggi dari selling, ini good sign. Tapi watch out ya, insider buying kadang juga bisa jadi signaling untuk cover bad news yang akan datang.',
+          en: 'Insider trading activity shows confidence from company internals. Buying activity is higher than selling, this is a good sign. But watch out, insider buying can sometimes be signaling to cover upcoming bad news.'
+        }
+      };
+
+      // Set fallback response immediately
+      const fallback = fallbackResponses[ticker] || {
+        id: `Analisis ${ticker} lagi dalam proses bro. Market data lagi diupdate, sabar ya. Secara teknikal, ${ticker} lagi dalam phase yang menarik untuk dianalisis lebih dalam.`,
+        en: `Analysis of ${ticker} is in process. Market data is being updated, please be patient. Technically, ${ticker} is in an interesting phase for deeper analysis.`
+      };
+      
+      setInsight(fallback[lang]);
+      
+      // Try AI API if available
+      // if (process.env.GEMINI_API_KEY) {
+      //   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+      //   const model = complex ? "gemini-3.1-pro-preview" : "gemini-3-flash-preview";
+        
+      //   const languageInstruction = lang === 'id' ? 'Berikan analisis dalam bahasa Indonesia dengan gaya Gen Z yang profesional tanpa emoji atau bintang.' : 'Provide analysis in English with professional Gen Z style without emojis or stars.';
+        
+      //   const prompt = type === 'stock' 
+      //     ? `Analyze the stock ${ticker} in the context of the Indonesian Shariah market. Provide a brief, professional financial insight including technical sentiment and fundamental outlook. Keep it under 100 words. ${languageInstruction}`
+      //     : type === 'sukuk'
+      //     ? `Analyze the Sukuk ${ticker}. Provide a brief professional insight on its yield, maturity, and risk profile in the current Shariah financial landscape. Keep it under 100 words. ${languageInstruction}`
+      //     : `Analyze the Shariah Mutual Fund ${ticker}. Provide a brief professional insight on its NAV performance, risk level, and asset allocation strategy. Keep it under 100 words. ${languageInstruction}`;
+
+      //   const response = await ai.models.generateContent({
+      //     model,
+      //     contents: prompt,
+      //     config: {
+      //       tools: [{ googleSearch: {} }],
+      //       thinkingConfig: complex ? { thinkingLevel: ThinkingLevel.HIGH } : undefined
+      //     }
+      //   });
+        
+      //   if (response.text) {
+      //     setInsight(response.text);
+      //   }
+      // }
+    } catch (error) {
+      console.error('AI Analysis Error:', error);
+      // Fallback sudah di set di atas
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    generateInsight();
+  }, [ticker, type, lang]);
+
+  return (
+    <div className="finviz-card p-3 space-y-2">
+      <div className="flex items-center justify-between">
+        <h4 className="text-[10px] font-black uppercase text-teal-500 flex items-center gap-1">
+          <Activity size={12} />
+          {lang === 'id' ? 'Analisis Keuangan Syariah AI' : 'AI Shariah Financial Analysis'}: {ticker}
+        </h4>
+        {loading && <div className="w-3 h-3 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />}
+      </div>
+      <p className="text-[10px] leading-relaxed text-[var(--text-secondary)] italic">
+        {loading ? (lang === 'id' ? 'Menganalisis data pasar...' : 'Analyzing market data...') : insight}
+      </p>
+    </div>
+  );
+};
+
 const InvestmentChart = ({ data, title }: { data: any[], title: string }) => {
   return (
     <div className="finviz-card p-4 h-[400px]">
@@ -1798,7 +1166,7 @@ export default function App() {
   const [lang, setLang] = useState<Language>('id');
   const [isDark, setIsDark] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<any>(null); // Simplified - removed User type
   const [watchlist, setWatchlist] = useState<any[]>([]);
   const [selectedStock, setSelectedStock] = useState<string>('BRIS');
   const [selectedInvestment, setSelectedInvestment] = useState<{ name: string, type: 'sukuk' | 'fund' }>({ name: SUKUK_DATA[0].name, type: 'sukuk' });
@@ -1807,12 +1175,30 @@ export default function App() {
   const [showTour, setShowTour] = useState(true);
   const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>('medium');
   const [showTerms, setShowTerms] = useState(false);
+  const [currentBgIndex, setCurrentBgIndex] = useState(0);
   const [filters, setFilters] = useState({
     shariah: 'all',
     peRange: 'all',
     marketCapRange: 'all',
     sector: 'all'
   });
+
+  // Background carousel images - Gambar upload user
+  const backgroundImages = [
+    '/9Oy66.jpg', // Gambar 1
+    '/OXy3U.jpg', // Gambar 2  
+    '/GvgeY.jpg', // Gambar 3
+    '/ZAQWD.jpg', // Gambar 4
+    '/gI5DP.jpg'  // Gambar 5 (baru)
+  ];
+
+  // Auto-rotate background
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentBgIndex((prev) => (prev + 1) % backgroundImages.length);
+    }, 5000); // Change every 5 seconds
+    return () => clearInterval(interval);
+  }, [backgroundImages.length]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -1829,34 +1215,28 @@ export default function App() {
     }
   }, [fontSize]);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChange((user) => {
-      setUser(user);
-      if (user) {
-        // Sync user profile
-        setDoc(doc(db, 'users', user.uid), {
-          uid: user.uid,
-          displayName: user.displayName,
-          email: user.email,
-          photoURL: user.photoURL,
-          createdAt: serverTimestamp()
-        }, { merge: true }).catch(e => handleFirestoreError(e, OperationType.WRITE, `users/${user.uid}`));
-
-        // Listen to watchlist
-        const q = query(collection(db, 'watchlist'), where('uid', '==', user.uid));
-        onSnapshot(q, (snapshot) => {
-          setWatchlist(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-        }, (e) => handleFirestoreError(e, OperationType.LIST, 'watchlist'));
-      } else {
-        setWatchlist([]);
-      }
-    });
-    return () => unsubscribe();
-  }, []);
+  // useEffect(() => {
+  //   const unsubscribe = onAuthStateChange((user) => {
+  //     setUser(user);
+  //     if (user) {
+  //       // Sync user profile
+  //       saveUserProfile(user).catch(e => console.error('Error saving profile:', e));
+        
+  //       // Get watchlist
+  //       getWatchlist(user.id).then(watchlist => {
+  //         setWatchlist(watchlist);
+  //       }).catch(e => console.error('Error getting watchlist:', e));
+  //     } else {
+  //       setWatchlist([]);
+  //     }
+  //   });
+  //   return () => unsubscribe();
+  // }, []);
 
   const handleLogin = async () => {
     try {
-      await signInWithGoogle();
+      // await signInWithGoogle();
+      console.log('Login clicked - Supabase disabled');
     } catch (error) {
       console.error(error);
     }
@@ -1864,24 +1244,26 @@ export default function App() {
 
   const handleLogout = async () => {
     try {
-      await logoutUser();
+      // await signOutUser();
+      console.log('Logout clicked - Supabase disabled');
     } catch (error) {
       console.error(error);
     }
   };
 
   const toggleWatchlist = async (ticker: string, type: 'stock' | 'sukuk' | 'fund') => {
-    if (!user) return handleLogin();
+    // if (!user) return handleLogin();
     const existing = watchlist.find(item => item.ticker === ticker && item.type === type);
     if (existing) {
-      await deleteDoc(doc(db, 'watchlist', existing.id)).catch(e => handleFirestoreError(e, OperationType.DELETE, `watchlist/${existing.id}`));
+      // Remove from watchlist (simplified for Supabase)
+      const newWatchlist = watchlist.filter(item => !(item.ticker === ticker && item.type === type));
+      setWatchlist(newWatchlist);
+      // await saveWatchlist(user.id, newWatchlist).catch(e => console.error('Error saving watchlist:', e));
     } else {
-      await addDoc(collection(db, 'watchlist'), {
-        uid: user.uid,
-        ticker,
-        type,
-        addedAt: serverTimestamp()
-      }).catch(e => handleFirestoreError(e, OperationType.CREATE, 'watchlist'));
+      // Add to watchlist
+      const newWatchlist = [...watchlist, { ticker, type, addedAt: new Date().toISOString() }];
+      setWatchlist(newWatchlist);
+      // await saveWatchlist(user.id, newWatchlist.map(item => ({ ticker: item.ticker, type: item.type }))).catch(e => console.error('Error saving watchlist:', e));
     }
   };
 
@@ -1899,7 +1281,7 @@ export default function App() {
   }, [isDark]);
 
   const t = TRANSLATIONS[lang];
-  const userEmail = 'fikri08619@gmail.com';
+  const userEmail = user?.email || 'user@example.com';
 
   const [activeSection, setActiveSection] = useState('home');
 
@@ -1994,7 +1376,7 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center bg-[var(--bg-secondary)] rounded-md p-2 border border-[var(--border-color)] theme-toggle">
+            <div className="flex items-center p-2 theme-toggle">
               <button 
                 onClick={() => setIsDark(false)}
                 className={`p-2 rounded ${!isDark ? 'bg-white shadow-sm text-teal-500' : 'text-[var(--text-secondary)]'}`}
@@ -2009,40 +1391,7 @@ export default function App() {
               </button>
             </div>
             
-            <div className="h-6 w-px bg-[var(--border-color)] mx-1" />
-            
-            {user ? (
-              <div className="flex items-center gap-2">
-                <button 
-                  onClick={() => setActiveSection('account')}
-                  className="flex items-center gap-2 p-1 hover:bg-[var(--bg-secondary)] rounded-md transition-colors"
-                >
-                  {user.photoURL ? (
-                    <img src={user.photoURL} alt={user.displayName || ''} className="w-6 h-6 rounded-full border border-teal-500/50" />
-                  ) : (
-                    <UserIcon size={18} className="text-[var(--text-secondary)]" />
-                  )}
-                  <span className="text-xs font-medium hidden sm:inline text-[var(--text-secondary)]">{user.displayName?.split(' ')[0]}</span>
-                </button>
-                <button 
-                  onClick={handleLogout}
-                  className="p-2 rounded-md hover:bg-red-500/10 text-red-500 transition-colors"
-                  title="Logout"
-                >
-                  <LogOut size={18} />
-                </button>
-              </div>
-            ) : (
-              <button 
-                onClick={handleLogin}
-                className="flex items-center gap-2 px-3 py-1.5 bg-teal-500 text-black rounded-md text-xs font-black uppercase hover:bg-teal-400 transition-all"
-              >
-                <LogIn size={14} />
-                Login
-              </button>
-            )}
-            
-            <div className="flex items-center bg-[var(--bg-secondary)] rounded-md p-2 border border-[var(--border-color)] language-toggle">
+            <div className="flex items-center p-2 language-toggle">
               <button 
                 onClick={() => setLang('id')}
                 className={`px-3 py-1.5 rounded font-bold transition-all ${
@@ -2065,7 +1414,7 @@ export default function App() {
               </button>
             </div>
             
-            <div className="flex items-center bg-[var(--bg-secondary)] rounded-md p-2 border border-[var(--border-color)] font-size-toggle">
+            <div className="flex items-center p-2 font-size-toggle">
               <button 
                 onClick={() => setFontSize('small')}
                 className={`px-2 py-1 rounded font-bold transition-all ${
@@ -2097,36 +1446,67 @@ export default function App() {
                 <span className="text-lg font-black">A</span>
               </button>
             </div>
+            
+            {user ? (
+              <div className="flex items-center gap-2">
+                <button 
+                  onClick={() => setActiveSection('account')}
+                  className="flex items-center gap-2 p-1 hover:bg-[var(--bg-secondary)] rounded-md transition-colors"
+                >
+                  {user.user_metadata?.avatar_url ? (
+                    <img src={user.user_metadata.avatar_url} alt={user.user_metadata?.full_name || user.email?.split('@')[0] || ''} className="w-6 h-6 rounded-full border border-teal-500/50" />
+                  ) : (
+                    <UserIcon size={18} className="text-[var(--text-secondary)]" />
+                  )}
+                  <span className="text-xs font-medium hidden sm:inline text-[var(--text-secondary)]">{user.user_metadata?.full_name?.split(' ')[0] || user.email?.split('@')[0]}</span>
+                </button>
+                <button 
+                  onClick={handleLogout}
+                  className="p-2 rounded-md hover:bg-red-500/10 text-red-500 transition-colors"
+                  title="Logout"
+                >
+                  <LogOut size={18} />
+                </button>
+              </div>
+            ) : (
+              <button 
+                onClick={handleLogin}
+                className="flex items-center gap-2 px-3 py-1.5 bg-teal-500 text-black rounded-md text-xs font-black uppercase hover:bg-teal-400 transition-all"
+              >
+                <LogIn size={14} />
+                Login
+              </button>
+            )}
           </div>
         </div>
 
         {/* Navigation Menu */}
         <div className="bg-[var(--bg-secondary)] border-t border-[var(--border-color)]">
           <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between">
-            <nav className="flex flex-wrap items-center overflow-x-auto no-scrollbar">
+            <nav className="flex items-center gap-1 text-[10px] font-bold">
               {[
-                { id: 'home', label: t.home },
-                { id: 'news', label: t.news },
-                { id: 'screener', label: t.screener },
-                { id: 'investments', label: t.investments },
-                { id: 'charts', label: t.charts },
-                { id: 'maps', label: t.maps },
-                { id: 'groups', label: t.groups },
-                { id: 'portfolio', label: t.portfolio },
-                { id: 'insider', label: t.insider },
-                { id: 'calendar', label: t.calendar },
-                { id: 'pricing', label: t.pricing },
+                { id: 'home', label: t.home, icon: Home },
+                { id: 'overview', label: t.overview, icon: BarChart3 },
+                { id: 'heatmap', label: 'Heatmap', icon: PieChart },
+                { id: 'screener', label: t.screener, icon: Search },
+                { id: 'charts', label: 'Grafik', icon: Activity },
+                { id: 'investments', label: 'Investasi', icon: Briefcase },
+                { id: 'portfolio', label: 'Portfolio', icon: PieChart },
+                { id: 'news', label: 'Berita', icon: Newspaper },
+                { id: 'youtube-tv', label: 'YouTube TV', icon: Tv },
+                { id: 'calendar', label: 'Kalender', icon: Calendar },
+                { id: 'insider', label: 'Insider', icon: Users },
+                { id: 'pricing', label: t.pricing, icon: Briefcase }
               ].map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => setActiveSection(item.id)}
-                  className={`px-4 py-2 text-[12px] font-bold uppercase tracking-tight transition-colors border-b-2 ${
-                    activeSection === item.id 
-                      ? 'text-teal-500 border-teal-500 bg-teal-500/5' 
-                      : 'text-[var(--text-secondary)] border-transparent hover:text-[var(--text-primary)]'
+                  onClick={() => setActiveSection(item.id as any)}
+                  className={`finviz-nav-item flex items-center gap-2 ${
+                    activeSection === item.id ? 'active' : ''
                   }`}
                 >
-                  {item.label}
+                  <item.icon size={16} />
+                  <span className="font-semibold text-xs">{item.label}</span>
                 </button>
               ))}
             </nav>
@@ -2134,55 +1514,97 @@ export default function App() {
         </div>
       </header>
 
-      {/* Ticker Bar */}
-      <TickerBar isDark={isDark} />
+      {/* --- Live Ticker Bar (Bottom) --- */}
+      <LiveTickerBar />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {activeSection === 'home' && (
             <motion.div 
               key="home"
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="space-y-6"
+              exit={{ opacity: 0, y: -20 }}
+              className="space-y-4"
             >
-              {/* --- Top Bar Stats --- */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className="bg-[var(--bg-secondary)] p-4 rounded-lg border border-[var(--border-color)] flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] text-[var(--text-secondary)] uppercase tracking-widest font-bold mb-1">{t.advancing}</p>
-                    <p className="text-xl font-mono text-green-500">{stats.advancing}</p>
-                  </div>
-                  <TrendingUp className="text-green-500/20" size={24} />
+              {/* Professional Hero Banner with Background Carousel */}
+              <div className="relative overflow-hidden rounded-2xl h-96 shadow-2xl">
+                {/* Background Carousel */}
+                <div className="absolute inset-0">
+                  {backgroundImages.map((image, index) => (
+                    <div
+                      key={index}
+                      className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                        index === currentBgIndex ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    >
+                      <img
+                        src={image}
+                        alt={`Background ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/70"></div>
+                    </div>
+                  ))}
                 </div>
-                <div className="bg-[var(--bg-secondary)] p-4 rounded-lg border border-[var(--border-color)] flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] text-[var(--text-secondary)] uppercase tracking-widest font-bold mb-1">{t.declining}</p>
-                    <p className="text-xl font-mono text-red-500">{stats.declining}</p>
+                
+                {/* Content Overlay */}
+                <div className="relative z-10 h-full flex flex-col justify-center p-8 text-white">
+                  <p className="text-lg mb-6 max-w-2xl text-white/90 leading-relaxed">
+                    Platform analisis keuangan syariah paling gokil buat investor kekinian. 
+                    Maximalin cuan dari saham, emas, sukuk, dan reksadana syariah dengan AI yang tajam.
+                  </p>
+                  
+                  <div className="flex flex-wrap gap-4">
+                    <button 
+                      onClick={() => setShowTour(true)}
+                      className="px-8 py-4 bg-teal-500 text-black rounded-lg font-bold hover:bg-teal-400 transition-all transform hover:scale-105 shadow-lg text-lg"
+                    >
+                      Gas Analisis
+                    </button>
                   </div>
-                  <TrendingDown className="text-red-500/20" size={24} />
                 </div>
-                <div className="bg-[var(--bg-secondary)] p-4 rounded-lg border border-[var(--border-color)] flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] text-[var(--text-secondary)] uppercase tracking-widest font-bold mb-1">JAKISLAM</p>
-                    <p className="text-xl font-mono text-teal-500">624.52</p>
-                  </div>
-                  <BarChart3 className="text-teal-500/20" size={24} />
+                
+                {/* Background Indicators */}
+                <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
+                  {backgroundImages.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setCurrentBgIndex(index)}
+                      className={`w-2 h-2 rounded-full transition-all ${
+                        index === currentBgIndex 
+                          ? 'bg-teal-500 w-8' 
+                          : 'bg-white/50 hover:bg-white/70'
+                      }`}
+                    />
+                  ))}
                 </div>
-                <div className="bg-[var(--bg-secondary)] p-4 rounded-lg border border-[var(--border-color)] flex items-center justify-between">
-                  <div>
-                    <p className="text-[10px] text-[var(--text-secondary)] uppercase tracking-widest font-bold mb-1">IDX30</p>
-                    <p className="text-xl font-mono text-[var(--text-primary)]">482.10</p>
-                  </div>
-                  <PieChart className="text-[var(--text-primary)]/20" size={24} />
-                </div>
+                
+                {/* Animated Overlay Elements */}
+                <div className="absolute top-4 right-4 w-32 h-32 bg-teal-500/20 rounded-full blur-2xl animate-pulse"></div>
+                <div className="absolute bottom-4 left-4 w-40 h-40 bg-white/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
               </div>
 
-              {/* --- Image Carousel Section --- */}
-              <section className="carousel-section">
-                <ImageCarousel />
-              </section>
+              {/* Quick Stats Bar */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { label: 'JII Index', value: '682.45', change: '+1.2%', icon: BarChart3 },
+                  { label: 'Emas Antam', value: 'Rp 1.45M', change: '+0.8%', icon: TrendingUp },
+                  { label: 'Sukuk Negara', value: '6.35%', change: '-0.1%', icon: PieChart },
+                  { label: 'AI Analysis', value: '450/500', change: '90%', icon: Activity }
+                ].map((stat, i) => (
+                  <div key={i} className="finviz-card p-4 hover:shadow-lg transition-all hover:-translate-y-1">
+                    <div className="flex items-center justify-between mb-2">
+                      <stat.icon size={16} className="text-teal-500" />
+                      <span className={`text-xs font-bold ${stat.change.includes('+') ? 'text-green-500' : stat.change.includes('-') ? 'text-red-500' : 'text-gray-500'}`}>
+                        {stat.change}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--text-muted)] mb-1">{stat.label}</p>
+                    <p className="text-lg font-black">{stat.value}</p>
+                  </div>
+                ))}
+              </div>
 
               {/* --- Heatmap Section --- */}
               <section className="space-y-3 heatmap-section">
@@ -2244,50 +1666,16 @@ export default function App() {
                       </div>
                     </section>
                     
-                    <section className="finviz-card p-4">
-                      <h3 className="text-[11px] font-black uppercase mb-3 flex items-center gap-2 border-b border-[var(--border-color)] pb-1">
-                        <Newspaper size={14} className="text-teal-500" />
-                        Top Stories
-                      </h3>
-                    <div className="space-y-3">
-                      {[
-                        { time: '10m ago', title: 'BRIS Laba Bersih Tumbuh 33% di Q1 2024', source: 'CNBC ID' },
-                        { time: '1h ago', title: 'IHSG Menguat Terimbas Kenaikan Harga Komoditas', source: 'Bloomberg' },
-                        { time: '3h ago', title: 'TLKM Fokus Ekspansi Data Center Global', source: 'Kontan' },
-                        { time: '5h ago', title: 'ADRO Umumkan Dividen Interim Jumbo', source: 'Investor Daily' },
-                      ].map((news, i) => (
-                        <div key={i} className="space-y-1 group cursor-pointer">
-                          <p className="text-[9px] text-[var(--text-muted)] flex items-center gap-2">
-                            {news.source} · {news.time}
-                          </p>
-                          <h4 className="text-[11px] font-bold text-[var(--text-primary)] group-hover:text-teal-500 transition-colors leading-snug">
-                            {news.title}
-                          </h4>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                    <section className="finviz-card p-4">
-                      <h3 className="text-[11px] font-black uppercase mb-3 flex items-center gap-2 border-b border-[var(--border-color)] pb-1">
-                        <Calendar size={14} className="text-teal-500" />
-                        Economic Events
-                      </h3>
-                      <div className="space-y-2">
-                        {[
-                          { date: 'Apr 01', event: 'Inflation Rate YoY', actual: '2.75%', forecast: '2.60%' },
-                          { date: 'Apr 05', event: 'Foreign Exchange Reserves', actual: '-', forecast: '$145B' },
-                          { date: 'Apr 15', event: 'Trade Balance', actual: '-', forecast: '$3.2B' },
-                        ].map((item, i) => (
-                          <div key={i} className="flex justify-between items-center text-[10px] py-1 border-b border-[var(--border-color)] last:border-0">
-                            <span className="font-bold text-teal-500">{item.date}</span>
-                            <span className="flex-1 px-2 truncate">{item.event}</span>
-                            <span className="font-mono text-[var(--text-muted)]">{item.forecast}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
+                  <AIInsightPanel ticker={selectedStock} lang={lang} />
+                  
+                  
                 </div>
               </div>
+
             </motion.div>
           )}
 
@@ -2505,7 +1893,177 @@ export default function App() {
               exit={{ opacity: 0 }}
               className="space-y-6 investments-section"
             >
-              <ShariaInvestments lang={lang} />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <GoldTradingView lang={lang} />
+                <InvestmentCalculator lang={lang} />
+              </div>
+              
+              <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                <div className="lg:col-span-3 space-y-6">
+                  {/* Sukuk Table */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-black uppercase text-teal-500 flex items-center gap-2">
+                      <BarChart3 size={16} />
+                      {t.sukuk}
+                    </h3>
+                    <AIInsightPanel ticker="SUKUK" type="sukuk" complex={true} lang={lang} />
+                    <div className="finviz-card overflow-x-auto">
+                      <table className="w-full finviz-table">
+                        <thead>
+                          <tr>
+                            <th>Name</th>
+                            <th>Coupon</th>
+                            <th>Maturity</th>
+                            <th>Price</th>
+                            <th>Yield</th>
+                            <th>Watchlist</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {SUKUK_DATA.map((sukuk) => (
+                            <tr 
+                              key={sukuk.name} 
+                              className={`hover:bg-teal-500/5 cursor-pointer ${selectedInvestment.name === sukuk.name ? 'bg-teal-500/10' : ''}`}
+                              onClick={() => setSelectedInvestment({ name: sukuk.name, type: 'sukuk' })}
+                            >
+                              <td className="font-bold text-teal-500">{sukuk.name}</td>
+                              <td className="font-mono">{sukuk.coupon}%</td>
+                              <td>{sukuk.maturity}</td>
+                              <td className="font-mono">{sukuk.price}</td>
+                              <td className="font-mono text-teal-500 font-bold">{sukuk.yield}%</td>
+                              <td>
+                                <button 
+                                  onClick={(e) => { e.stopPropagation(); toggleWatchlist(sukuk.name, 'sukuk'); }}
+                                  className={`p-1 rounded hover:bg-teal-500/20 transition-all ${watchlist.some(w => w.ticker === sukuk.name) ? 'text-teal-500' : 'text-[var(--text-muted)]'}`}
+                                >
+                                  <Plus size={14} />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Mutual Funds Table */}
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-black uppercase text-teal-500 flex items-center gap-2">
+                      <PieChart size={16} />
+                      {t.mutualFunds}
+                    </h3>
+                    <AIInsightPanel ticker="MUTUALFUND" type="fund" complex={true} lang={lang} />
+                    <div className="finviz-card overflow-x-auto">
+                      <table className="w-full finviz-table">
+                        <thead>
+                          <tr>
+                            <th>{t.name}</th>
+                            <th>NAV</th>
+                            <th>1Y Return</th>
+                            <th>Risk</th>
+                            <th>{t.type}</th>
+                            <th>Watchlist</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {MUTUAL_FUNDS_DATA.map((fund) => (
+                            <tr 
+                              key={fund.name} 
+                              className={`hover:bg-teal-500/5 cursor-pointer ${selectedInvestment.name === fund.name ? 'bg-teal-500/10' : ''}`}
+                              onClick={() => setSelectedInvestment({ name: fund.name, type: 'fund' })}
+                            >
+                              <td className="font-bold text-teal-500">{fund.name}</td>
+                              <td className="font-mono">{fund.nav.toLocaleString()}</td>
+                              <td className={`font-bold ${fund.return1y >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                                {fund.return1y > 0 ? '+' : ''}{fund.return1y}%
+                              </td>
+                              <td>
+                                <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
+                                  fund.risk === 'Low' ? 'bg-green-500/20 text-green-500' : 
+                                  fund.risk === 'Medium' ? 'bg-yellow-500/20 text-yellow-500' : 
+                                  'bg-red-500/20 text-red-500'
+                                }`}>
+                                  {fund.risk}
+                                </span>
+                              </td>
+                              <td className="text-[var(--text-muted)]">{fund.type}</td>
+                              <td>
+                                <button 
+                                  onClick={(e) => { e.stopPropagation(); toggleWatchlist(fund.name, 'fund'); }}
+                                  className={`p-1 rounded hover:bg-teal-500/20 transition-all ${watchlist.some(w => w.ticker === fund.name) ? 'text-teal-500' : 'text-[var(--text-muted)]'}`}
+                                >
+                                  <Plus size={14} />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  {/* Real Chart */}
+                  <InvestmentChart 
+                    title={`Performance: ${selectedInvestment.name}`}
+                    data={[
+                      { name: 'Jan', value: 100 },
+                      { name: 'Feb', value: 105 },
+                      { name: 'Mar', value: 102 },
+                      { name: 'Apr', value: 110 },
+                      { name: 'May', value: 115 },
+                      { name: 'Jun', value: 112 },
+                      { name: 'Jul', value: 120 },
+                    ]}
+                  />
+                </div>
+
+                <div className="space-y-4">
+                  <PortfolioRebalance lang={lang} />
+                  <AIInsightPanel ticker={selectedInvestment.name} type={selectedInvestment.type} complex={true} lang={lang} />
+                  <div className="finviz-card p-4 space-y-4">
+                    <h3 className="text-[11px] font-black uppercase mb-4 flex items-center gap-2">
+                      <ImageIcon size={14} className="text-teal-500" />
+                      Analisis Gambar AI
+                    </h3>
+                    <p className="text-[10px] text-[var(--text-secondary)]">
+                      Upload grafik atau dokumen untuk analisis AI
+                    </p>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="w-full text-[10px] border border-[var(--border-color)] rounded p-2 bg-[var(--bg-secondary)]"
+                    />
+                  </div>
+                  <div className="finviz-card p-4 space-y-3">
+                    <h4 className="text-[10px] font-black uppercase text-teal-500 border-b border-[var(--border-color)] pb-1">Investment Details</h4>
+                    <div className="space-y-2">
+                       <div className="flex justify-between text-[10px]">
+                          <span className="text-[var(--text-muted)]">Asset Name</span>
+                          <span className="font-bold">{selectedInvestment.name}</span>
+                       </div>
+                       <div className="flex justify-between text-[10px]">
+                          <span className="text-[var(--text-muted)]">Category</span>
+                          <span className="font-bold uppercase">{selectedInvestment.type}</span>
+                       </div>
+                       <div className="flex justify-between text-[10px]">
+                          <span className="text-[var(--text-muted)]">Status</span>
+                          <span className="text-green-500 font-bold">Shariah Compliant</span>
+                       </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {activeSection === 'heatmap' && (
+            <motion.div 
+              key="heatmap"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <ProfessionalHeatmap />
             </motion.div>
           )}
 
@@ -2550,6 +2108,18 @@ export default function App() {
             </motion.div>
           )}
 
+          {activeSection === 'youtube-tv' && (
+            <motion.div 
+              key="youtube-tv"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="space-y-6"
+            >
+              <YouTubeTV lang={lang} />
+              <NewsFeed lang={lang} />
+            </motion.div>
+          )}
+
           {activeSection === 'pricing' && (
             <motion.div 
               key="pricing"
@@ -2559,25 +2129,25 @@ export default function App() {
               className="py-8 space-y-10 pricing-section"
             >
               <div className="text-center space-y-2">
-                <h2 className="text-3xl font-black uppercase tracking-tighter">{t.pricing}</h2>
+                <h2 className="text-2xl font-black uppercase tracking-tighter">{t.pricing}</h2>
                 <p className="text-[var(--text-secondary)] text-sm">Professional tools for shariah financial analysis</p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-4xl mx-auto">
                 {[
                   { title: t.trial, price: '0', desc: t.trialDesc, features: ['Basic Screener', 'Real-time Charts', 'Community Access'], button: 'Get Started' },
                   { title: t.pro, price: '69k', desc: t.forActiveTraders, features: [t.unlimitedAiAnalysis, t.advancedFilters, t.customAlerts, t.adFreeExperience], button: t.subscribePro, popular: true },
                   { title: t.elite, price: '199k', desc: t.forInstitutionalTraders, features: ['Everything in Pro', 'API Access', 'Insider Trading Alerts', 'Priority Support'], button: t.subscribeElite },
                 ].map((plan, i) => (
-                  <div key={i} className={`bg-[var(--bg-secondary)] rounded-xl border ${plan.popular ? 'border-teal-500 ring-1 ring-teal-500' : 'border-[var(--border-color)]'} p-8 flex flex-col relative`}>
+                  <div key={i} className={`bg-[var(--bg-secondary)] rounded-xl border ${plan.popular ? 'border-teal-500 ring-1 ring-teal-500' : 'border-[var(--border-color)]'} p-6 flex flex-col relative`}>
                     {plan.popular && <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-teal-500 text-black text-[10px] font-black px-3 py-1 rounded-full uppercase">Most Popular</div>}
-                    <div className="space-y-1 mb-6">
-                      <h3 className="text-xl font-bold uppercase">{plan.title}</h3>
+                    <div className="space-y-1 mb-4">
+                      <h3 className="text-lg font-bold uppercase">{plan.title}</h3>
                       <p className="text-[var(--text-secondary)] text-xs">{plan.desc}</p>
                     </div>
-                    <div className="text-4xl font-black mb-6">
+                    <div className="text-3xl font-black mb-4">
                       Rp{plan.price}<span className="text-sm text-[var(--text-secondary)] font-normal">/{t.month}</span>
                     </div>
-                    <ul className="space-y-3 text-[13px] text-[var(--text-secondary)] flex-1 mb-8">
+                    <ul className="space-y-2 text-xs text-[var(--text-secondary)] flex-1 mb-6">
                       {plan.features.map((f, j) => (
                         <li key={j} className="flex items-center gap-2">
                           <div className="w-1 h-1 bg-teal-500 rounded-full" />
@@ -2587,7 +2157,7 @@ export default function App() {
                     </ul>
                     <button 
                       onClick={() => alert('Redirecting to payment...')}
-                      className={`w-full py-3 rounded-lg font-bold text-sm transition-all ${plan.popular ? 'bg-teal-500 text-black hover:bg-teal-400' : 'bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-teal-500'}`}
+                      className={`w-full py-2 rounded-lg font-bold text-sm transition-all ${plan.popular ? 'bg-teal-500 text-black hover:bg-teal-400' : 'bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-teal-500'}`}
                     >
                       {plan.button}
                     </button>
@@ -2722,57 +2292,11 @@ export default function App() {
                       </tbody>
                     </table>
                   </div>
-                </div>
+                                  </div>
               )}
 
               {activeSection === 'calendar' && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="md:col-span-2 overflow-x-auto">
-                    <table className="w-full finviz-table">
-                      <thead>
-                        <tr>
-                          <th>Time</th>
-                          <th>Release</th>
-                          <th>Impact</th>
-                          <th>For</th>
-                          <th>Actual</th>
-                          <th>Expected</th>
-                          <th>Prior</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {[
-                          { time: '09:00 AM', event: 'Inflation Rate YoY', impact: 'High', for: 'Mar', actual: '2.75%', expected: '2.60%', prior: '2.50%' },
-                          { time: '11:30 AM', event: 'Interest Rate Decision', impact: 'High', for: 'Apr', actual: '6.00%', expected: '6.00%', prior: '6.00%' },
-                          { time: '02:00 PM', event: 'Foreign Exchange Reserves', impact: 'Med', for: 'Mar', actual: '$145B', expected: '$144B', prior: '$143B' },
-                        ].map((e, i) => (
-                          <tr key={i}>
-                            <td>{e.time}</td>
-                            <td className="font-bold">{e.event}</td>
-                            <td><span className={`px-1 rounded text-[9px] text-white ${e.impact === 'High' ? 'bg-red-500' : 'bg-yellow-500'}`}>{e.impact}</span></td>
-                            <td>{e.for}</td>
-                            <td className="text-green-500 font-bold">{e.actual}</td>
-                            <td>{e.expected}</td>
-                            <td>{e.prior}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="space-y-4">
-                    <AIInsightPanel ticker="ECONOMY" lang={lang} />
-                    <div className="finviz-card p-3 bg-teal-500/5 border-teal-500/20">
-                      <h4 className="text-[10px] font-black uppercase mb-2">Market Sentiment</h4>
-                      <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div className="h-full bg-teal-500 w-[65%]" />
-                      </div>
-                      <div className="flex justify-between text-[9px] mt-1">
-                        <span>Bullish 65%</span>
-                        <span>Bearish 35%</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <EconomicEventsDashboard lang={lang} />
               )}
 
               {activeSection === 'portfolio' && (
@@ -2900,12 +2424,16 @@ export default function App() {
                   <div className="lg:col-span-2 space-y-6">
                     <div className="finviz-card p-6 space-y-6">
                       <div className="flex items-center gap-4 border-b border-[var(--border-color)] pb-4">
-                        <div className="w-16 h-16 bg-teal-500 rounded-full flex items-center justify-center text-black text-2xl font-black">
-                          {userEmail[0].toUpperCase()}
-                        </div>
+                        {user.user_metadata?.avatar_url ? (
+                          <img src={user.user_metadata.avatar_url} alt={user.user_metadata?.full_name || user.email?.split('@')[0]} className="w-16 h-16 rounded-full border-2 border-teal-500/50" />
+                        ) : (
+                          <div className="w-16 h-16 bg-teal-500 rounded-full flex items-center justify-center text-black text-2xl font-black">
+                            {(user.user_metadata?.full_name || user.email?.split('@')[0] || 'U')[0].toUpperCase()}
+                          </div>
+                        )}
                         <div>
-                          <h3 className="text-lg font-black">{userEmail.split('@')[0]}</h3>
-                          <p className="text-xs text-[var(--text-muted)]">{userEmail}</p>
+                          <h3 className="text-lg font-black">{user.user_metadata?.full_name || user.email?.split('@')[0]}</h3>
+                          <p className="text-xs text-[var(--text-muted)]">{user.email}</p>
                           <span className="mt-1 inline-block px-2 py-0.5 bg-teal-500 text-black text-[9px] font-black rounded uppercase">Elite Member</span>
                         </div>
                       </div>
@@ -2916,11 +2444,11 @@ export default function App() {
                           <div className="space-y-3">
                             <div className="space-y-1">
                               <label className="text-[9px] uppercase text-[var(--text-muted)]">Display Name</label>
-                              <input type="text" defaultValue={userEmail.split('@')[0]} className="w-full bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded px-3 py-2 text-xs focus:outline-none focus:border-teal-500" />
+                              <input type="text" defaultValue={user.user_metadata?.full_name || user.email?.split('@')[0]} className="w-full bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded px-3 py-2 text-xs focus:outline-none focus:border-teal-500" />
                             </div>
                             <div className="space-y-1">
                               <label className="text-[9px] uppercase text-[var(--text-muted)]">Email Address</label>
-                              <input type="email" defaultValue={userEmail} className="w-full bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded px-3 py-2 text-xs focus:outline-none focus:border-teal-500" />
+                              <input type="email" defaultValue={user.email} className="w-full bg-[var(--bg-tertiary)] border border-[var(--border-color)] rounded px-3 py-2 text-xs focus:outline-none focus:border-teal-500" />
                             </div>
                           </div>
                         </div>
@@ -2996,7 +2524,7 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     <div className="finviz-card p-6 space-y-4">
                       <h4 className="text-[10px] font-black uppercase text-teal-500 border-b border-[var(--border-color)] pb-1">API Access</h4>
                       <p className="text-[10px] text-[var(--text-secondary)]">Use your API key to integrate BluBlub data into your own applications.</p>
@@ -3035,9 +2563,6 @@ export default function App() {
       
       {/* Terms & Conditions Modal */}
       {showTerms && <TermsConditionsModal lang={lang} onClose={() => setShowTerms(false)} />}
-
-      {/* Ticker Bar - Indonesian Stock Exchange Live */}
-      <TickerBar />
 
       {/* --- Professional Footer --- */}
       <footer className="bg-[var(--nav-bg)] border-t border-[var(--border-color)] py-4">
