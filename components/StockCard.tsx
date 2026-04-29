@@ -14,6 +14,10 @@ interface Stock {
   eps: number;
   is_sharia: boolean;
   logo?: string;
+  dayHigh?: number;
+  dayLow?: number;
+  week52High?: number;
+  week52Low?: number;
 }
 
 interface StockCardProps {
@@ -102,7 +106,7 @@ const StockCard: React.FC<StockCardProps> = ({ stock, isLoading = false }) => {
         </div>
       </div>
 
-      {/* Additional Metrics */}
+      {/* Additional Metrics with Extended Data */}
       <div className="grid grid-cols-3 gap-2 text-xs border-t border-gray-200 pt-2">
         <div>
           <p className="text-gray-500">Volume</p>
@@ -117,6 +121,24 @@ const StockCard: React.FC<StockCardProps> = ({ stock, isLoading = false }) => {
           <p className="font-semibold">{stock.marketCap}</p>
         </div>
       </div>
+      
+      {/* Extended Financial Metrics */}
+      {(stock.dayHigh || stock.dayLow) && (
+        <div className="grid grid-cols-2 gap-2 text-xs mt-2">
+          <div>
+            <p className="text-gray-500">Day Range</p>
+            <p className="font-semibold">
+              {stock.dayLow?.toLocaleString('id-ID')} - {stock.dayHigh?.toLocaleString('id-ID')}
+            </p>
+          </div>
+          <div>
+            <p className="text-gray-500">52W Range</p>
+            <p className="font-semibold">
+              {stock.week52Low?.toLocaleString('id-ID')} - {stock.week52High?.toLocaleString('id-ID')}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Price Change Bar */}
       <div className="mt-3">

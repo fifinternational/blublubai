@@ -37,18 +37,14 @@ import {
   Loader2,
   Calculator,
   RefreshCw,
-  Home,
-  Tv
+  Home
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import EconomicEventsDashboard from '../components/EconomicEventsDashboard';
 import ShariaStockDashboard from '../components/ShariaStockDashboard';
 import MarketHeatmap from '../components/MarketHeatmap';
 import TradingViewWidget from '../components/TradingViewWidget';
-import LiveTickerBar from '../components/LiveTickerBar';
 import ProfessionalHeatmap from '../components/ProfessionalHeatmap';
-import YouTubeTV from '../components/YouTubeTV';
-import NewsFeed from '../components/NewsFeed';
 import './theme.css';
 // import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 // import { signInWithGoogle, signOutUser, onAuthStateChange, saveUserProfile, getWatchlist, saveWatchlist } from './supabase';
@@ -399,12 +395,6 @@ const TourComponent = ({ lang = 'id', onClose }: { lang?: Language, onClose: () 
   const t = TRANSLATIONS[lang];
   
   const tourSteps = [
-    {
-      title: 'Selamat Datang di BLUBLUB',
-      content: 'Platform analisis keuangan syariah profesional. Mari jelajahi kemampuan platform kami.',
-      detail: 'BLUBLUB menyediakan tools analisis saham, emas, sukuk dan reksadana syariah dengan teknologi AI canggih.',
-      target: '.logo-section'
-    },
     {
       title: 'Jakarta Islamic Index',
       content: 'Index syariah utama Indonesia dengan performa terbaik.',
@@ -1137,7 +1127,7 @@ const IndexWidget = () => {
       "showChart": true,
       "locale": "en",
       "width": "100%",
-      "height": "400",
+      "height": "600",
       "largeChartUrl": "",
       "isTransparent": true,
       "showSymbolLogo": true,
@@ -1146,10 +1136,11 @@ const IndexWidget = () => {
         {
           "title": "Indices",
           "symbols": [
-            { "s": "IDX:JII", "d": "JII" },
-            { "s": "IDX:COMPOSITE", "d": "IHSG" },
+            { "s": "IDX:JII", "d": "Jakarta Islamic Index" },
+            { "s": "IDX:COMPOSITE", "d": "IHSG - Composite" },
             { "s": "IDX:LQ45", "d": "LQ45" },
-            { "s": "IDX:IDX30", "d": "IDX30" }
+            { "s": "IDX:IDX30", "d": "IDX30" },
+            { "s": "IDX:KOMPAS100", "d": "Kompas 100" }
           ],
           "originalTitle": "Indices"
         }
@@ -1159,7 +1150,7 @@ const IndexWidget = () => {
     container.appendChild(script);
   }, []);
 
-  return <div ref={containerRef} className="w-full" />;
+  return <div ref={containerRef} className="w-full h-full" />;
 };
 
 export default function App() {
@@ -1172,7 +1163,7 @@ export default function App() {
   const [selectedInvestment, setSelectedInvestment] = useState<{ name: string, type: 'sukuk' | 'fund' }>({ name: SUKUK_DATA[0].name, type: 'sukuk' });
   const [sortConfig, setSortConfig] = useState<{ key: keyof Stock; direction: 'asc' | 'desc' } | null>(null);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
-  const [showTour, setShowTour] = useState(true);
+  const [showTour, setShowTour] = useState(false);
   const [fontSize, setFontSize] = useState<'small' | 'medium' | 'large'>('medium');
   const [showTerms, setShowTerms] = useState(false);
   const [currentBgIndex, setCurrentBgIndex] = useState(0);
@@ -1285,6 +1276,37 @@ export default function App() {
 
   const [activeSection, setActiveSection] = useState('home');
 
+  const handlePayPalPayment = (plan: any) => {
+    // Create PayPal payment URL for beginners
+    const paypalMeUrl = 'https://www.paypal.me/blublub';
+    
+    // Map plan prices
+    const planPrices: { [key: string]: number } = {
+      'Free Trial': 0,
+      'Pro': 69000,
+      'Elite': 199000
+    };
+    
+    const price = planPrices[plan.title] || 0;
+    
+    if (price === 0) {
+      // Free trial - no payment needed
+      alert('Selamat! Anda mendapatkan free trial 1x AI Analysis. Mulai analisis sekarang!');
+      setActiveSection('home');
+      return;
+    }
+    
+    // Create PayPal URL
+    const description = `${plan.title} Plan - BLUBLUB (${plan.features.slice(0, 2).join(', ')})`;
+    const paypalUrl = `${paypalMeUrl}/${price.toLocaleString('id-ID')}?currency.idr=${price}&item_name=${encodeURIComponent(description)}`;
+    
+    // Redirect to PayPal
+    window.open(paypalUrl, '_blank');
+    
+    // Show success message
+    alert(`Mengalihkan ke PayPal untuk pembayaran ${plan.title} Plan...\n\nTotal: Rp ${price.toLocaleString('id-ID')}/bulan\n\nAnda akan diarahkan ke halaman PayPal yang aman.`);
+  };
+
   const sortedStocks = useMemo(() => {
     let filteredItems = [...STOCKS_DATA];
 
@@ -1352,13 +1374,13 @@ export default function App() {
           <div className="flex items-center gap-3 logo-section">
             <img 
               src="/polar-bear-bubble.png" 
-              alt="BLUBLUB Logo" 
+              alt="BLUBLUB AI Logo" 
               className="h-12 w-auto object-contain"
               referrerPolicy="no-referrer"
             />
             <div>
               <h1 className="text-2xl font-black tracking-tighter text-[var(--text-primary)] leading-none uppercase">
-                BLUBLUB
+                BLUBLUB AI
               </h1>
               <p className="text-[10px] font-bold text-[#14b8a6] uppercase tracking-widest mt-0.5">
                 {t.tagline}
@@ -1493,7 +1515,6 @@ export default function App() {
                 { id: 'investments', label: 'Investasi', icon: Briefcase },
                 { id: 'portfolio', label: 'Portfolio', icon: PieChart },
                 { id: 'news', label: 'Berita', icon: Newspaper },
-                { id: 'youtube-tv', label: 'YouTube TV', icon: Tv },
                 { id: 'calendar', label: 'Kalender', icon: Calendar },
                 { id: 'insider', label: 'Insider', icon: Users },
                 { id: 'pricing', label: t.pricing, icon: Briefcase }
@@ -1513,9 +1534,6 @@ export default function App() {
           </div>
         </div>
       </header>
-
-      {/* --- Live Ticker Bar (Bottom) --- */}
-      <LiveTickerBar />
 
       <main className="max-w-7xl mx-auto px-4 py-6">
         <AnimatePresence>
@@ -1558,9 +1576,15 @@ export default function App() {
                   <div className="flex flex-wrap gap-4">
                     <button 
                       onClick={() => setShowTour(true)}
-                      className="px-8 py-4 bg-teal-500 text-black rounded-lg font-bold hover:bg-teal-400 transition-all transform hover:scale-105 shadow-lg text-lg"
+                      className="px-6 py-3 bg-teal-500 text-black rounded-lg font-bold hover:bg-teal-400 transition-all transform hover:scale-105 shadow-lg"
                     >
                       Gas Analisis
+                    </button>
+                    <button 
+                      onClick={() => setActiveSection('pricing')}
+                      className="px-6 py-3 bg-white/20 backdrop-blur text-white rounded-lg font-bold hover:bg-white/30 transition-all border border-white/30"
+                    >
+                      Cek Demo
                     </button>
                   </div>
                 </div>
@@ -1640,42 +1664,133 @@ export default function App() {
                 </div>
               </section>
 
+              {/* --- TradingView Index Widget at Top --- */}
+              <section className="finviz-card p-6">
+                <h3 className="text-[11px] font-black uppercase mb-4 flex items-center gap-2 border-b border-[var(--border-color)] pb-2">
+                  <Activity size={16} className="text-teal-500" />
+                  Market Overview - Trading View
+                </h3>
+                <div className="w-full h-[600px]">
+                  <IndexWidget />
+                </div>
+              </section>
+
               {/* --- Main Content Grid --- */}
               <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                 <div className="lg:col-span-3 space-y-4">
+                  
                   <section className="finviz-card p-4">
                     <h3 className="text-[11px] font-black uppercase mb-3 flex items-center gap-2 border-b border-[var(--border-color)] pb-1">
-                      <Activity size={14} className="text-teal-500" />
-                      Market Overview
+                      <Newspaper size={14} className="text-teal-500" />
+                      Top Stories
                     </h3>
-                    <IndexWidget />
-                    <div className="mt-4">
-                      <AIInsightPanel ticker="JII" lang={lang} complex={true} />
+                    <div className="space-y-3">
+                      {[
+                        { time: '10m ago', title: 'BRIS Laba Bersih Tumbuh 33% di Q1 2024', source: 'CNBC ID' },
+                        { time: '1h ago', title: 'IHSG Menguat Terimbas Kenaikan Harga Komoditas', source: 'Bloomberg' },
+                        { time: '3h ago', title: 'TLKM Fokus Ekspansi Data Center Global', source: 'Kontan' },
+                        { time: '5h ago', title: 'ADRO Umumkan Dividen Interim Jumbo', source: 'Investor Daily' },
+                      ].map((news, i) => (
+                        <div key={i} className="space-y-1 group cursor-pointer">
+                          <p className="text-[9px] text-[var(--text-muted)] flex items-center gap-2">
+                            {news.source} • {news.time}
+                          </p>
+                          <h4 className="text-[11px] font-bold text-[var(--text-primary)] group-hover:text-teal-500 transition-colors leading-snug">
+                            {news.title}
+                          </h4>
+                        </div>
+                      ))}
                     </div>
                   </section>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <section className="finviz-card p-4 ai-analysis-section">
-                      <h3 className="text-[11px] font-black uppercase mb-3 flex items-center gap-2 border-b border-[var(--border-color)] pb-1">
-                        <Activity size={14} className="text-teal-500" />
-                        {t.aiInsights}
-                      </h3>
-                      <div className="space-y-4">
-                        <AIInsightPanel ticker="BRIS" lang={lang} complex={true} />
-                        <AIInsightPanel ticker="TLKM" lang={lang} complex={true} />
-                      </div>
-                    </section>
-                    
-                  </div>
                 </div>
                 
                 <div className="space-y-4">
                   <AIInsightPanel ticker={selectedStock} lang={lang} />
                   
+                  {/* Economic Events Section - Moved Above */}
+                  <section className="finviz-card p-4">
+                    <h3 className="text-[11px] font-black uppercase mb-3 flex items-center gap-2 border-b border-[var(--border-color)] pb-1">
+                      <Calendar size={14} className="text-teal-500" />
+                      Economic Events
+                    </h3>
+                    <div className="space-y-2">
+                      {[
+                        { date: 'Apr 01', event: 'Inflation Rate YoY', actual: '2.75%', forecast: '2.60%' },
+                        { date: 'Apr 05', event: 'Foreign Exchange Reserves', actual: '-', forecast: '$145B' },
+                        { date: 'Apr 15', event: 'Trade Balance', actual: '-', forecast: '$3.2B' },
+                      ].map((item, i) => (
+                        <div key={i} className="flex justify-between items-center text-[10px] py-1 border-b border-[var(--border-color)] last:border-0">
+                          <span className="font-bold text-teal-500">{item.date}</span>
+                          <span className="flex-1 px-2 truncate">{item.event}</span>
+                          <span className="font-mono text-[var(--text-muted)]">{item.forecast}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
                   
+                  {/* Insider Trading Section - Moved Below */}
+                  <section className="finviz-card p-4">
+                    <h3 className="text-[11px] font-black uppercase mb-3 flex items-center gap-2 border-b border-[var(--border-color)] pb-1">
+                      <Users size={14} className="text-teal-500" />
+                      Insider Trading
+                    </h3>
+                    <div className="space-y-2">
+                      {[
+                        { ticker: 'ASII', type: 'buy', owner: 'Djony Bunarto', shares: '500K' },
+                        { ticker: 'SIDO', type: 'buy', owner: 'Irwan Hidayat', shares: '1.2M' },
+                        { ticker: 'BBCA', type: 'buy', owner: 'Hartono Family', shares: '5M' },
+                      ].map((item, i) => (
+                        <div key={i} className="flex items-center justify-between text-[10px] p-1.5 rounded bg-[var(--bg-tertiary)]">
+                          <div>
+                            <p className="font-bold text-teal-500">{item.ticker}</p>
+                            <p className="text-[var(--text-muted)] truncate w-24">{item.owner}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className={`font-bold uppercase ${item.type === 'buy' ? 'text-green-500' : 'text-red-500'}`}>
+                              {item.type === 'buy' ? t.buy : t.sell}
+                            </p>
+                            <p className="text-[var(--text-muted)]">{item.shares}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
                 </div>
               </div>
 
+              {/* Recent Activity */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-1 h-4 bg-teal-500 rounded-full" />
+                  <h2 className="text-sm font-bold uppercase tracking-tight">Aktivitas Terkini</h2>
+                </div>
+                
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  <div className="finviz-card p-3">
+                    <h3 className="text-[11px] font-black uppercase mb-2 flex items-center gap-2 border-b border-[var(--border-color)] pb-1">
+                      <Newspaper size={12} className="text-teal-500" />
+                      Berita Terkini
+                    </h3>
+                    <div className="space-y-1">
+                      {[
+                        { time: '10:45', title: 'IHSG Sesi I Menguat, Sektor Perbankan Syariah Jadi Penopang', category: 'Market' },
+                        { time: '09:30', title: 'BRIS Rilis Kinerja Q1 2026, Laba Naik 15%', category: 'Corporate' },
+                        { time: '08:15', title: 'BI Pertahankan Suku Bunga Acuan 6.00%', category: 'Economic' },
+                        { time: '07:00', title: 'Harga Emas Antam Hari Ini Naik Rp 5.000', category: 'Commodities' }
+                      ].map((news, i) => (
+                        <div key={i} className="flex items-start gap-2 p-1.5 hover:bg-[var(--bg-tertiary)] rounded cursor-pointer">
+                          <span className="text-[9px] text-[var(--text-muted)] font-mono">{news.time}</span>
+                          <div className="flex-1">
+                            <p className="text-[10px] font-bold line-clamp-2">{news.title}</p>
+                            <span className="text-[9px] text-teal-500">{news.category}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  
+                </div>
+              </div>
             </motion.div>
           )}
 
@@ -2063,7 +2178,7 @@ export default function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
             >
-              <ProfessionalHeatmap />
+              <ProfessionalHeatmap lang={lang} />
             </motion.div>
           )}
 
@@ -2108,18 +2223,6 @@ export default function App() {
             </motion.div>
           )}
 
-          {activeSection === 'youtube-tv' && (
-            <motion.div 
-              key="youtube-tv"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="space-y-6"
-            >
-              <YouTubeTV lang={lang} />
-              <NewsFeed lang={lang} />
-            </motion.div>
-          )}
-
           {activeSection === 'pricing' && (
             <motion.div 
               key="pricing"
@@ -2156,13 +2259,56 @@ export default function App() {
                       ))}
                     </ul>
                     <button 
-                      onClick={() => alert('Redirecting to payment...')}
-                      className={`w-full py-2 rounded-lg font-bold text-sm transition-all ${plan.popular ? 'bg-teal-500 text-black hover:bg-teal-400' : 'bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-teal-500'}`}
+                      onClick={() => handlePayPalPayment(plan)}
+                      className={`w-full py-2 rounded-lg font-bold text-sm transition-all ${plan.popular ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-blue-500'}`}
                     >
-                      {plan.button}
+                      <span className="flex items-center justify-center gap-2">
+                        <span className="text-xs">P</span>
+                        {plan.button} - PayPal
+                      </span>
                     </button>
                   </div>
                 ))}
+              </div>
+
+              {/* PayPal Information Section */}
+              <div className="max-w-4xl mx-auto">
+                <div className="bg-blue-600/10 border border-blue-500/30 rounded-xl p-6">
+                  <div className="flex items-center justify-center gap-3 mb-4">
+                    <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+                      <span className="text-white font-bold">P</span>
+                    </div>
+                    <h3 className="text-xl font-bold text-blue-400">Pembayaran Aman via PayPal</h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                    <div className="text-gray-300">
+                      <div className="text-2xl mb-2">🔒</div>
+                      <h4 className="font-bold text-blue-400 mb-1">Sangat Aman</h4>
+                      <p className="text-xs">Perlindungan pembelian terbaik untuk transaksi online</p>
+                    </div>
+                    <div className="text-gray-300">
+                      <div className="text-2xl mb-2">🌏</div>
+                      <h4 className="font-bold text-blue-400 mb-1">Global</h4>
+                      <p className="text-xs">Diterima di seluruh dunia, mudah untuk pengguna Indonesia</p>
+                    </div>
+                    <div className="text-gray-300">
+                      <div className="text-2xl mb-2">👶</div>
+                      <h4 className="font-bold text-blue-400 mb-1">Mudah Digunakan</h4>
+                      <p className="text-xs">Interface yang simpel dan ramah untuk pemula</p>
+                    </div>
+                  </div>
+                  <div className="mt-4 text-center">
+                    <p className="text-xs text-gray-400">
+                      <span className="text-green-400">✓</span> Tidak perlu kartu kredit untuk PayPal
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      <span className="text-green-400">✓</span> Bisa bayar via transfer bank ke PayPal
+                    </p>
+                    <p className="text-xs text-gray-400">
+                      <span className="text-green-400">✓</span> Support 24/7 untuk bantuan pembayaran
+                    </p>
+                  </div>
+                </div>
               </div>
 
               {/* Q&A Section */}
@@ -2292,7 +2438,24 @@ export default function App() {
                       </tbody>
                     </table>
                   </div>
-                                  </div>
+                  <div className="space-y-4">
+                     <AIInsightPanel ticker="INSIDER TRADING" lang={lang} />
+                     <div className="finviz-card p-4 bg-teal-500/5 border-teal-500/20">
+                        <h4 className="text-[10px] font-black uppercase text-teal-500 mb-2">Insider Sentiment</h4>
+                        <div className="space-y-2 text-[10px]">
+                           <div className="flex justify-between">
+                              <span>Buy Volume</span>
+                              <span className="text-green-500 font-bold">Rp 45.2B</span>
+                           </div>
+                           <div className="flex justify-between">
+                              <span>Sell Volume</span>
+                              <span className="text-red-500 font-bold">Rp 12.1B</span>
+                           </div>
+                           <p className="mt-2 text-[var(--text-muted)] italic">"Strong insider buying detected in the financial sector, specifically in BRIS and BBCA."</p>
+                        </div>
+                     </div>
+                  </div>
+                </div>
               )}
 
               {activeSection === 'calendar' && (

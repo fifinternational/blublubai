@@ -40,6 +40,25 @@ body {
   scroll-behavior: smooth;
 }
 
+/* Ticker Animation */
+@keyframes scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll {
+  animation: scroll 30s linear infinite;
+  width: max-content;
+}
+
+.animate-scroll:hover {
+  animation-play-state: paused;
+}
+
 .finviz-nav-item {
   padding: 0.25rem 0.5rem;
   font-size: 11px;

@@ -1,7 +1,8 @@
 import React from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
+import TradingViewWidget from './TradingViewWidget';
 
-const ProfessionalHeatmap = () => {
+const ProfessionalHeatmap = ({ lang = 'id' }: { lang?: 'id' | 'en' }) => {
   const stocks = [
     { symbol: 'BRIS', price: 2450, change: 1.66, sector: 'Financials' },
     { symbol: 'TLKM', price: 3820, change: -0.52, sector: 'Communication' },
@@ -27,27 +28,35 @@ const ProfessionalHeatmap = () => {
   };
 
   return (
-    <div className="finviz-card p-4">
-      <h3 className="text-[11px] font-black uppercase mb-4 text-teal-500">Market Heatmap</h3>
-      <div className="grid grid-cols-4 gap-2">
-        {stocks.map((stock, index) => (
-          <div
-            key={index}
-            className={`${getHeatmapColor(stock.change)} p-3 rounded text-white text-center`}
-          >
-            <div className="font-bold text-xs">{stock.symbol}</div>
-            <div className="text-xs opacity-90">{stock.change.toFixed(2)}%</div>
-          </div>
-        ))}
-      </div>
-      <div className="mt-4 flex items-center justify-between text-xs">
-        <div className="flex items-center space-x-2">
-          <div className="w-4 h-4 bg-green-600 rounded"></div>
-          <span className="text-gray-400">Strong Gain</span>
+    <div className="space-y-4">
+      {/* TradingView Widget di Bagian Atas */}
+      <TradingViewWidget symbol="IDX:JII" lang={lang} />
+      
+      {/* Market Heatmap */}
+      <div className="finviz-card p-4">
+        <h3 className="text-[11px] font-black uppercase mb-4 text-teal-500">
+          {lang === 'id' ? 'Heatmap Pasar Syariah' : 'Shariah Market Heatmap'}
+        </h3>
+        <div className="grid grid-cols-4 gap-2">
+          {stocks.map((stock, index) => (
+            <div
+              key={index}
+              className={`${getHeatmapColor(stock.change)} p-3 rounded text-white text-center`}
+            >
+              <div className="font-bold text-xs">{stock.symbol}</div>
+              <div className="text-xs opacity-90">{stock.change.toFixed(2)}%</div>
+            </div>
+          ))}
         </div>
-        <div className="flex items-center space-x-2">
-          <div className="w-4 h-4 bg-red-600 rounded"></div>
-          <span className="text-gray-400">Strong Loss</span>
+        <div className="mt-4 flex items-center justify-between text-xs">
+          <div className="flex items-center space-x-2">
+            <div className="w-4 h-4 bg-green-600 rounded"></div>
+            <span className="text-gray-400">{lang === 'id' ? 'Kenaikan Kuat' : 'Strong Gain'}</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-4 h-4 bg-red-600 rounded"></div>
+            <span className="text-gray-400">{lang === 'id' ? 'Penurunan Kuat' : 'Strong Loss'}</span>
+          </div>
         </div>
       </div>
     </div>

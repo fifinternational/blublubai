@@ -16,6 +16,10 @@ interface Stock {
   eps: number;
   is_sharia: boolean;
   logo?: string;
+  dayHigh?: number;
+  dayLow?: number;
+  week52High?: number;
+  week52Low?: number;
 }
 
 interface EnhancedStockScreenerProps {
@@ -106,6 +110,14 @@ const EnhancedStockScreener: React.FC<EnhancedStockScreenerProps> = ({ stocks: i
       return realtimeData ? { ...stock, ...realtimeData } : stock;
     });
   }, [filteredStocks, stockData]);
+  
+  // Enhanced stock data with logos from Yahoo Finance
+  const enhancedStocksWithLogos = useMemo(() => {
+    return stocksWithRealtimeData.map(stock => ({
+      ...stock,
+      logo: stock.logo || `https://logo.clearbit.com/${stock.symbol.replace('.JK', '').toLowerCase()}.co.id`
+    }));
+  }, [stocksWithRealtimeData]);
 
   // Stats
   const stats = useMemo(() => {
@@ -266,7 +278,7 @@ const EnhancedStockScreener: React.FC<EnhancedStockScreenerProps> = ({ stocks: i
       {/* Stock List */}
       {viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {stocksWithRealtimeData.map((stock) => (
+          {enhancedStocksWithLogos.map((stock) => (
             <StockCard 
               key={stock.symbol} 
               stock={stock} 
@@ -291,9 +303,21 @@ const EnhancedStockScreener: React.FC<EnhancedStockScreenerProps> = ({ stocks: i
                 </tr>
               </thead>
               <tbody>
-                {stocksWithRealtimeData.map((stock) => (
+                {enhancedStocksWithLogos.map((stock) => (
                   <tr key={stock.symbol} className="border-b hover:bg-gray-50">
-                    <td className="px-4 py-3 font-semibold">{stock.symbol}</td>
+                    <td className="px-4 py-3 font-semibold">
+                      <div className="flex items-center gap-2">
+                        {stock.logo && (
+                          <img 
+                            src={stock.logo} 
+                            alt={stock.symbol} 
+                            className="w-5 h-5 rounded" 
+                            onError={(e) => (e.currentTarget.style.display = 'none')} 
+                          />
+                        )}
+                        {stock.symbol}
+                      </div>
+                    </td>
                     <td className="px-4 py-3">{stock.name}</td>
                     <td className="px-4 py-3 text-gray-600">{stock.sector}</td>
                     <td className="px-4 py-3 text-right font-mono">

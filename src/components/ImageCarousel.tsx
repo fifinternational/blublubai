@@ -21,25 +21,25 @@ const ImageCarousel: React.FC = () => {
       description: 'Advanced analytics for shariah-compliant investments'
     },
     {
-      src: '/GvgeY.jpg',
+      src: '/gI5DP.jpg',
       alt: 'Slide 2',
       title: 'Real-Time Insights',
       description: 'AI-powered market analysis and predictions'
     },
     {
-      src: '/OXy3U.jpg',
+      src: '/GvgeY.jpg',
       alt: 'Slide 3',
       title: 'Portfolio Optimization',
       description: 'Smart rebalancing strategies for maximum returns'
     },
     {
-      src: '/ZAQWD.jpg',
+      src: '/OXy3U.jpg',
       alt: 'Slide 4',
       title: 'Risk Management',
       description: 'Comprehensive risk assessment and mitigation tools'
     },
     {
-      src: '/gI5DP.jpg',
+      src: '/ZAQWD.jpg',
       alt: 'Slide 5',
       title: 'Market Intelligence',
       description: 'Deep market insights and trend analysis'

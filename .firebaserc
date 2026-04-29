@@ -1,12 +1,12 @@
 {
   "projects": {
-    "default": "new-fif"
+    "default": "blub-ai"
   },
   "targets": {
-    "new-fif": {
+    "blub-ai": {
       "hosting": {
-        "new-fif-site": [
-          "new-fif"
+        "blub-ai": [
+          "blub-ai"
         ]
       }
     }

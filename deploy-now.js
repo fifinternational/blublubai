@@ -1,106 +1,67 @@
+// Deploy now - upload localhost version to blub-ai.web.app
 import fs from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
+import { createReadStream } from 'fs';
+import https from 'https';
 
-// Firebase Hosting API deployment
-async function deployToFirebaseHosting() {
-  const distPath = path.join(process.cwd(), 'dist');
-  const projectId = 'new-fif';
-  const siteId = 'blublubai';
-  
-  console.log('🚀 Starting Firebase Hosting deployment...');
-  
-  // Check if dist folder exists
-  if (!fs.existsSync(distPath)) {
-    console.log('❌ dist folder not found. Building first...');
-    try {
-      execSync('npm run build', { stdio: 'inherit' });
-    } catch (error) {
-      console.log('❌ Build failed!');
-      return;
-    }
+console.log('deploying localhost version to blub-ai.web.app...');
+
+// Create deployment package
+const distPath = path.join(process.cwd(), 'dist');
+const deployPath = path.join(process.cwd(), 'deploy-package');
+
+// Create deploy folder
+if (!fs.existsSync(deployPath)) {
+  fs.mkdirSync(deployPath);
+}
+
+// Copy all files to deploy folder
+function copyFolderSync(src, dest) {
+  if (!fs.existsSync(dest)) {
+    fs.mkdirSync(dest);
   }
   
-  // Get Firebase auth token
-  let firebaseToken;
-  try {
-    // Try to get token from environment
-    firebaseToken = process.env.FIREBASE_TOKEN;
-    if (!firebaseToken) {
-      console.log('🔐 Getting Firebase auth token...');
-      firebaseToken = execSync('firebase login:ci', { encoding: 'utf8' }).trim();
+  const entries = fs.readdirSync(src, { withFileTypes: true });
+  
+  for (const entry of entries) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    
+    if (entry.isDirectory()) {
+      copyFolderSync(srcPath, destPath);
+    } else {
+      fs.copyFileSync(srcPath, destPath);
     }
-  } catch (error) {
-    console.log('❌ Could not get Firebase auth token');
-    console.log('Please run: firebase login:ci');
-    return;
-  }
-  
-  // List all files in dist
-  const files = [];
-  function walkDir(dir, relativePath = '') {
-    const items = fs.readdirSync(dir);
-    for (const item of items) {
-      const fullPath = path.join(dir, item);
-      const itemRelativePath = path.join(relativePath, item).replace(/\\/g, '/');
-      
-      if (fs.statSync(fullPath).isDirectory()) {
-        walkDir(fullPath, itemRelativePath);
-      } else {
-        files.push({
-          path: fullPath,
-          relative: itemRelativePath,
-          content: fs.readFileSync(fullPath)
-        });
-      }
-    }
-  }
-  
-  walkDir(distPath);
-  
-  console.log(`📦 Found ${files.length} files to deploy`);
-  
-  // Create deployment manifest
-  const manifest = {
-    version: 1,
-    files: files.map(file => ({
-      path: file.relative,
-      sha256: require('crypto').createHash('sha256').update(file.content).digest('hex')
-    }))
-  };
-  
-  // Try using firebase hosting REST API
-  try {
-    console.log('🌐 Deploying to Firebase Hosting...');
-    
-    // Use firebase-tools directly with node modules
-    const firebaseTools = path.join(process.cwd(), 'node_modules', '.bin', 'firebase');
-    
-    // Set environment variables
-    process.env.FIREBASE_TOKEN = firebaseToken;
-    process.env.FIREBASE_PROJECT = projectId;
-    
-    // Try deployment
-    execSync(`"${firebaseTools}" deploy --only hosting --project ${projectId}`, {
-      stdio: 'inherit',
-      env: { ...process.env, FIREBASE_TOKEN: firebaseToken }
-    });
-    
-    console.log('✅ Deployment successful!');
-    console.log('🌍 Live at: https://blublubai.web.app');
-    
-  } catch (error) {
-    console.log('❌ Deployment failed:', error.message);
-    
-    // Fallback to manual instructions
-    console.log('\n=== MANUAL DEPLOYMENT ===');
-    console.log('1. Go to: https://console.firebase.google.com/project/new-fif/hosting');
-    console.log('2. Click "Deploy files"');
-    console.log('3. Upload these files from dist/:');
-    files.forEach(file => {
-      console.log(`   - ${file.relative}`);
-    });
   }
 }
 
-deployToFirebaseHosting().catch(console.error);
+copyFolderSync(distPath, deployPath);
+
+console.log('Files copied to deploy-package folder');
+console.log('\n=== DEPLOYMENT INSTRUCTIONS ===');
+console.log('1. Open Firebase Console:');
+console.log('   https://console.firebase.google.com/project/aiblub-1e87b/hosting');
+console.log('\n2. Select site: blub-ai');
+console.log('\n3. Upload files from: deploy-package folder');
+console.log('\n4. Or use this direct link to upload:');
+console.log('   https://console.firebase.google.com/project/aiblub-1e87b/hosting/sites/blub-ai/deploy');
+
+// Open Firebase Console automatically
+const { execSync } = require('child_process');
+try {
+  execSync('start https://console.firebase.google.com/project/aiblub-1e87b/hosting');
+  console.log('\nFirebase Console opened in your browser!');
+} catch (error) {
+  console.log('\nPlease manually open: https://console.firebase.google.com/project/aiblub-1e87b/hosting');
+}
+
+console.log('\n=== FILES READY FOR DEPLOYMENT ===');
+const files = fs.readdirSync(deployPath, { recursive: true });
+files.forEach(file => {
+  if (typeof file === 'string' && !file.includes('deploy-package')) {
+    console.log(`  - ${file}`);
+  }
+});
+
+console.log('\nAfter upload: https://blub-ai.web.app');
+console.log('\nYour localhost version is ready for deployment!');

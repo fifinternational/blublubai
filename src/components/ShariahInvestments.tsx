@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { TrendingUp, PieChart, Shield, Award, BookOpen, Calculator, Target, DollarSign, Building2, Globe, CheckCircle, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { TrendingUp, PieChart, Shield, Award, BookOpen, Calculator, Target, DollarSign, Building2, Globe, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
+import { getSukukData, getReksadanaData, getGoldData } from '../../lib/stock/yahooFinance';
 
 interface ShariahProduct {
   id: string;
@@ -23,13 +24,47 @@ interface ShariahCompliance {
 const ShariahInvestments = ({ lang = 'id' }: { lang?: string }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'compliance' | 'calculator'>('overview');
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null);
+  const [sukukData, setSukukData] = useState<any[]>([]);
+  const [reksadanaData, setReksadanaData] = useState<any[]>([]);
+  const [goldData, setGoldData] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
+  
+  // Fetch real-time data
+  useEffect(() => {
+    const fetchMarketData = async () => {
+      setIsLoading(true);
+      try {
+        const [sukuk, reksadana, gold] = await Promise.all([
+          getSukukData(),
+          getReksadanaData(),
+          getGoldData()
+        ]);
+        
+        setSukukData(sukuk);
+        setReksadanaData(reksadana);
+        setGoldData(gold);
+        setLastUpdate(new Date());
+      } catch (error) {
+        console.error('Error fetching market data:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchMarketData();
+    const interval = setInterval(fetchMarketData, 30000); // Update every 30 seconds
+    
+    return () => clearInterval(interval);
+  }, []);
 
+  // Enhanced shariah products with real-time data
   const shariahProducts: ShariahProduct[] = [
     {
       id: '1',
       name: 'Sukuk Negara SR018',
       type: 'sukuk',
-      return: 6.25,
+      return: sukukData.find(s => s.symbol === 'SR018')?.yield || 6.25,
       risk: 'Low',
       minInvestment: 1000000,
       description: 'Sukuk Negara dengan kupon 6.25% per tahun, dijamin oleh pemerintah Indonesia',
@@ -40,7 +75,7 @@ const ShariahInvestments = ({ lang = 'id' }: { lang?: string }) => {
       id: '2',
       name: 'Sucorinvest Shariah Money Market',
       type: 'reksadana',
-      return: 5.42,
+      return: reksadanaData.find(r => r.symbol === 'SUCORINF')?.return1y || 5.42,
       risk: 'Low',
       minInvestment: 100000,
       description: 'Reksa dana pasar uang syariah dengan return stabil dan risiko rendah',
@@ -51,7 +86,7 @@ const ShariahInvestments = ({ lang = 'id' }: { lang?: string }) => {
       id: '3',
       name: 'Mandiri Investa Dana Syariah',
       type: 'reksadana',
-      return: 4.85,
+      return: reksadanaData.find(r => r.symbol === 'MANDIRID')?.return1y || 4.85,
       risk: 'Low',
       minInvestment: 100000,
       description: 'Reksa dana pendapatan tetap syariah dari Bank Mandiri',
@@ -62,7 +97,7 @@ const ShariahInvestments = ({ lang = 'id' }: { lang?: string }) => {
       id: '4',
       name: 'Schroder Syariah Balanced',
       type: 'reksadana',
-      return: 8.12,
+      return: reksadanaData.find(r => r.symbol === 'SCHRODER')?.return1y || 8.12,
       risk: 'Medium',
       minInvestment: 100000,
       description: 'Reksa dana campuran syariah dengan alokasi seimbang saham dan sukuk',
@@ -73,7 +108,7 @@ const ShariahInvestments = ({ lang = 'id' }: { lang?: string }) => {
       id: '5',
       name: 'Danareksa Mawar Syariah',
       type: 'reksadana',
-      return: 9.23,
+      return: reksadanaData.find(r => r.symbol === 'DANAREKS')?.return1y || 9.23,
       risk: 'High',
       minInvestment: 100000,
       description: 'Reksa dana saham syariah dengan fokus pada saham-saham syariah terbaik',
@@ -89,6 +124,17 @@ const ShariahInvestments = ({ lang = 'id' }: { lang?: string }) => {
       minInvestment: 500000,
       description: 'Deposito syariah dari Bank Syariah Indonesia dengan bagi hasil kompetitif',
       features: ['Bagi Hasil', 'Dijamin LPS', 'Liquidity Terjamin', 'Syariah Certified'],
+      isHalal: true
+    },
+    {
+      id: '7',
+      name: 'Emas Antam 1 Gram',
+      type: 'emas',
+      return: ((goldData.find(g => g.symbol === 'GOLDID')?.changePercent || 0) * 365),
+      risk: 'Medium',
+      minInvestment: goldData.find(g => g.symbol === 'GOLDID')?.price || 1050000,
+      description: 'Investasi emas Antam fisik 1 gram sebagai aset safe haven',
+      features: ['Aman', 'Liquid', 'Inflation Hedge', 'Global Value'],
       isHalal: true
     }
   ];
@@ -157,6 +203,7 @@ const ShariahInvestments = ({ lang = 'id' }: { lang?: string }) => {
       case 'reksadana': return <PieChart className="w-4 h-4" />;
       case 'saham': return <TrendingUp className="w-4 h-4" />;
       case 'deposito': return <Building2 className="w-4 h-4" />;
+      case 'emas': return <DollarSign className="w-4 h-4" />;
       default: return <DollarSign className="w-4 h-4" />;
     }
   };
@@ -179,6 +226,11 @@ const ShariahInvestments = ({ lang = 'id' }: { lang?: string }) => {
         </div>
         
         <div className="flex items-center gap-2">
+          {lastUpdate && (
+            <div className="text-xs text-[var(--text-muted)] mr-2">
+              Updated: {lastUpdate.toLocaleTimeString()}
+            </div>
+          )}
           <button
             onClick={() => setActiveTab('overview')}
             className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
